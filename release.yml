@@ -17,8 +17,6 @@ deploy:
   enabled: true
 
 publish:
-  # strata.arcnxs.com; the jotunn preset holds its base_url, and the token is
-  # STRATA_ARCNXS_TOKEN.
   strata-arcnxs:
     enabled: true
   #thunderstore:
