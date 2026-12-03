@@ -7,7 +7,7 @@
 extends:  jotunn
 assembly: AesirLineage
 
-# The Thunderstore/Hexium team these publish under.
+# The team these publish under, on Thunderstore, Hexium and Strata.
 author_name: MidnightMods
 
 # Copy the build into this machine's mod manager profiles after every
@@ -17,16 +17,21 @@ deploy:
   enabled: true
 
 publish:
-  thunderstore:
+  # strata.arcnxs.com; the jotunn preset holds its base_url, and the token is
+  # STRATA_ARCNXS_TOKEN.
+  strata-arcnxs:
     enabled: true
-  nexus:
+  #thunderstore:
+  #  enabled: true
+  # nexus:
     # Both ids come from the mod page, which has to exist first: this
     # uploads a new file version, it cannot create a page. Fill them in
     # and set enabled: true.
-    enabled: false
+    # enabled: false
     # mod_id: 0000     # the number in the mod page URL
     # file_id: 000000  # the EXISTING file this replaces
-  github:
-    enabled: true
-  discord:
-    enabled: true
+  #github:
+  #  enabled: true
+#  discord:
+#    enabled: true
+  

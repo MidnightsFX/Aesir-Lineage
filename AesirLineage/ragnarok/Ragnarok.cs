@@ -31,6 +31,9 @@ namespace AesirLineage.ragnarok {
         // During Ragnarok, the world boss's prefab and ZDO id ("user:id"); both empty until it has risen.
         public string WorldBossPrefab = "";
         public string WorldBoss = "";
+        // The centre of the world boss's area on the map, moved to the boss whenever it strays out (RagnarokBossMap).
+        public float WorldBossX;
+        public float WorldBossZ;
         // ZDO ids ("user:id") of the heralds that have appeared this cycle and may still be alive.
         public List<string> Heralds = new List<string>();
         // The ring's smallest circle for this cycle (RagnarokRing). A radius of 0 means none is chosen yet.
@@ -48,18 +51,21 @@ namespace AesirLineage.ragnarok {
         internal readonly double EndSeconds;
         // During Ragnarok, the world boss that has risen; empty until then.
         internal readonly string WorldBossPrefab;
+        internal readonly Vector2 WorldBossArea;
         internal readonly Vector2 RingCenter;
         internal readonly float RingRadius;
 
-        internal static readonly RagnarokSnapshot None = new RagnarokSnapshot(false, RagnarokPhase.Countdown, 0, 0, 0, "", Vector2.zero, 0f);
+        internal static readonly RagnarokSnapshot None = new RagnarokSnapshot(false, RagnarokPhase.Countdown, 0, 0, 0, "", Vector2.zero, Vector2.zero, 0f);
 
-        internal RagnarokSnapshot(bool active, RagnarokPhase phase, int cycle, double start, double end, string worldBossPrefab, Vector2 ringCenter, float ringRadius) {
+        internal RagnarokSnapshot(bool active, RagnarokPhase phase, int cycle, double start, double end, string worldBossPrefab, Vector2 worldBossArea,
+            Vector2 ringCenter, float ringRadius) {
             Active = active;
             Phase = phase;
             Cycle = cycle;
             StartSeconds = start;
             EndSeconds = end;
             WorldBossPrefab = worldBossPrefab ?? "";
+            WorldBossArea = worldBossArea;
             RingCenter = ringCenter;
             RingRadius = ringRadius;
         }
@@ -67,7 +73,7 @@ namespace AesirLineage.ragnarok {
         internal bool SameAs(RagnarokSnapshot other) {
             return other != null && Active == other.Active && Phase == other.Phase && Cycle == other.Cycle
                 && StartSeconds == other.StartSeconds && EndSeconds == other.EndSeconds && WorldBossPrefab == other.WorldBossPrefab
-                && RingCenter == other.RingCenter && RingRadius == other.RingRadius;
+                && WorldBossArea == other.WorldBossArea && RingCenter == other.RingCenter && RingRadius == other.RingRadius;
         }
     }
 

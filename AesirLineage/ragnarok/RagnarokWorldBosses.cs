@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static AesirLineage.common.Deities;
 
 namespace AesirLineage.ragnarok {
     // The world bosses that end a Ragnarok cycle, one chosen at random each time. Each is a creature prefab of its own
@@ -18,21 +19,38 @@ namespace AesirLineage.ragnarok {
         internal class WorldBoss {
             internal string Key;
             internal Action<GameObject> Build;
+            internal Deity Deity;
             // False when the bundle has no prefab for it; it is then never raised.
             internal bool Registered;
             internal string Prefab => $"AL_WorldBoss_{Key}";
             internal string NameToken => $"$al_worldboss_{Key.ToLowerInvariant()}";
         }
 
+        // Each soul goes to the deity its myth touches: Hermodr passed Modgud's bridge to bring Baldur back from Hel,
+        // Sinmara keeps the fire of Hel's Ashlands, Hraesvelgr sits at the world's northern edge, Nidhogg gnaws the
+        // world tree whose roots run through Freya's Mistlands, Skadi hung a serpent over Loki, Jormungandr's father, and
+        // Vor, goddess of oaths, keeps the one the gods broke when they bound Fenrir with Gleipnir. Syn keeps Valhalla's
+        // doors, and Saehrimnir is the boar butchered in its hall every night. Fjalarr crows to wake the giants, and
+        // Gefjun bore her sons to one.
         internal static readonly List<WorldBoss> All = new List<WorldBoss>() {
-            new WorldBoss() { Key = "Modgud", Build = bosses.Modgud.Build },
-            new WorldBoss() { Key = "Sinmara", Build = bosses.Sinmara.Build },
-            new WorldBoss() { Key = "Hraesvelgr", Build = bosses.Hraesvelgr.Build },
+            new WorldBoss() { Key = "Modgud", Build = bosses.Modgud.Build, Deity = Deity.Baldur },
+            new WorldBoss() { Key = "Sinmara", Build = bosses.Sinmara.Build, Deity = Deity.Hel },
+            new WorldBoss() { Key = "Hraesvelgr", Build = bosses.Hraesvelgr.Build, Deity = Deity.Vidarr },
+            new WorldBoss() { Key = "Nidhogg", Build = bosses.Nidhogg.Build, Deity = Deity.Freya },
+            new WorldBoss() { Key = "Jormungandr", Build = bosses.Jormungandr.Build, Deity = Deity.Skaldi },
+            new WorldBoss() { Key = "Fenrir", Build = bosses.Fenrir.Build, Deity = Deity.Vor },
+            new WorldBoss() { Key = "Saehrimnir", Build = bosses.Saehrimnir.Build, Deity = Deity.Syn },
+            new WorldBoss() { Key = "Fjalarr", Build = bosses.Fjalarr.Build, Deity = Deity.Gefjun },
         };
 
         internal static WorldBoss Find(string name) {
             return All.FirstOrDefault(b => string.Equals(b.Key, name, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(b.Prefab, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // The world boss this creature is, or null.
+        internal static WorldBoss Of(Character character) {
+            return character.TryGetComponent(out RagnarokWorldBoss _) ? Find(Utils.GetPrefabName(character.gameObject)) : null;
         }
 
         // ---------------------------------------------------------------------------------------

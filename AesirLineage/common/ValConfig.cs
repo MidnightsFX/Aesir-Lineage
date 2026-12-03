@@ -49,6 +49,7 @@ public class ValConfig
     public static ConfigEntry<int> RagnarokCycleDays;
     public static ConfigEntry<bool> RagnarokWorldBoss;
     public static ConfigEntry<float> WorldBossHealthMultiplier;
+    public static ConfigEntry<bool> WorldBossSouls;
     public static ConfigEntry<float> SpawnRateStart;
     public static ConfigEntry<float> SpawnRateEnd;
     public static ConfigEntry<float> NightSpawnRateStart;
@@ -178,9 +179,9 @@ public class ValConfig
         SoulLifetimeMinutes = BindServerConfig("SoulsOfPower", "SoulLifetimeMinutes", 30, "Minutes a Soul of Power stays after its boss dies. 0 keeps it until the world is reset.", false, 0, 1440);
         SoulReclaimRange = BindServerConfig("SoulsOfPower", "SoulReclaimRange", 60, "A boss leaves its soul only when a player this many metres from it hasn't claimed that boss's soul this run. Players this close also count as taking part in a boss's or miniboss's death, for quests and minibosses.", false, 10, 300);
         SoulBosses = BindServerConfig("SoulsOfPower", "SoulBosses",
-            // Kall Fimbulbringer sets no defeat key, so his last stage is listed by its prefab name.
-            "defeated_eikthyr=Gefjun,defeated_gdking=Vor,defeated_bonemass=Baldur,defeated_dragon=Skaldi,defeated_goblinking=Syn,defeated_queen=Freya,defeated_fader=Hel,FrozenKing_p3=Vidarr",
-            "Which deity each boss's soul belongs to, as bosskey=Deity pairs separated by commas. The key is the global key the boss sets when it dies, or the creature's prefab name for a boss that sets none; bosses not listed leave no soul.");
+            // Kall Fimbulbringer's first stage sets defeated_frozenking; the soul comes from his last stage.
+            "defeated_eikthyr=Gefjun,defeated_gdking=Vor,defeated_bonemass=Baldur,defeated_dragon=Skaldi,defeated_goblinking=Syn,defeated_queen=Freya,defeated_fader=Hel,defeated_frozenking_p3=Vidarr",
+            "Which deity each boss's soul belongs to, as bosskey=Deity pairs separated by commas. The key is the global key the boss sets when it dies, or the creature's prefab name; bosses not listed leave no soul.");
 
         LuckyPointsPerDeity = BindServerConfig("Deeds", "LuckyPointsPerDeity", 5, "Star points each deity can give per run by chance, from starred kills, crafts and harvests together. 0 turns these chances off.", false, 0, 50);
         StarredKillChance = BindServerConfig("Deeds", "StarredKillChance", 5f, "Percent chance a qualifying starred kill gives a star point to the deity of the biome it died in. It must be hostile, not tamable, and in a biome at or past the last one whose boss you have beaten.", false, 0f, 100f);
@@ -243,9 +244,11 @@ public class ValConfig
         RagnarokCycleDays = BindServerConfig("Ragnarok", "RagnarokCycleDays", 30,
             "In-game days from the start of a cycle until Ragnarok. Changing it moves the end of the cycle under way.", false, 1, 365);
         RagnarokWorldBoss = BindServerConfig("Ragnarok", "RagnarokWorldBoss", true,
-            "At the end of the countdown a world boss, one of three chosen at random, rises near a player in the main world, and Ragnarok lasts until it is killed. Off, Ragnarok passes at once and the next cycle begins.");
+            "At the end of the countdown a world boss, one of eight chosen at random, rises near a player in the main world, and Ragnarok lasts until it is killed. Off, Ragnarok passes at once and the next cycle begins.");
         WorldBossHealthMultiplier = BindServerConfig("Ragnarok", "WorldBossHealthMultiplier", 1f,
             "A world boss's health compared to its standard health.", false, 0.1f, 20f);
+        WorldBossSouls = BindServerConfig("Ragnarok", "WorldBossSouls", true,
+            "A world boss leaves a Soul of Power for its deity when it dies: Modgud for Baldur, Sinmara for Hel, Hraesvelgr for Vidarr, Nidhogg for Freyja, Jormungandr for Skadi, Fenrir for Vor, Saehrimnir for Syn and Fjalarr for Gefjun. Like a boss's, each player can claim one once per world boss per run, for PointsPerSoul star points.");
         SpawnRateStart = BindServerConfig("Ragnarok", "SpawnRateStart", 1f,
             "Creature spawn rate by day at the start of a cycle. It rises evenly to SpawnRateEnd as Ragnarok nears.", false, 0.1f, 10f);
         SpawnRateEnd = BindServerConfig("Ragnarok", "SpawnRateEnd", 3f,

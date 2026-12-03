@@ -29,7 +29,7 @@ namespace AesirLineage
     {
         public const string PluginGUID = "MidnightsFX.AesirLineage";
         public const string PluginName = "AesirLineage";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.8.0";
         internal const string EternalHallGuid = "MidnightsFX.EternalHall";
         
         // Use this class to add your own localization to the game
@@ -64,6 +64,9 @@ namespace AesirLineage
             ragnarok.RagnarokHeralds.Init();
             ragnarok.RagnarokWorldBosses.Init();
             ragnarok.RagnarokRing.RegisterStatusEffect();
+            ragnarok.bosses.Jormungandr.RegisterStatusEffect();
+            ragnarok.bosses.Fenrir.RegisterStatusEffects();
+            ragnarok.bosses.Fjalarr.RegisterStatusEffect();
             //PlayerLevelDisplays.LoadAssets();
             //Locations.AddLocationsToWorldGen();
             Commands.AddCommands();

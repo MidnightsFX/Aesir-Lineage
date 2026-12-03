@@ -19,7 +19,10 @@ namespace AesirLineage.powers {
 
         // Set while vanilla crafts, so its requirement and item calls can be told apart from others.
         private static bool crafting;
-        private static bool showingCraftCost;
+        // Set while a recipe's cost is checked, shown or taken. DoCrafting also reads requirement amounts for
+        // what a broken upgrade gives back, and that must stay the game's own.
+        private static bool pricingRecipe;
+        private static string craftedPrefab;
         private static Dictionary<string, string> upgradedData;
         private static readonly Dictionary<ItemDrop.ItemData, float> lastDurability = new Dictionary<ItemDrop.ItemData, float>();
 
@@ -69,11 +72,13 @@ namespace AesirLineage.powers {
         private static class Crafting {
             private static void Prefix(InventoryGui __instance) {
                 crafting = true;
+                craftedPrefab = __instance.m_craftRecipe?.m_item?.gameObject.name;
                 upgradedData = __instance.m_craftUpgradeItem != null ? new Dictionary<string, string>(__instance.m_craftUpgradeItem.m_customData) : null;
             }
 
             private static void Finalizer() {
                 crafting = false;
+                craftedPrefab = null;
                 upgradedData = null;
             }
         }
@@ -89,11 +94,12 @@ namespace AesirLineage.powers {
             }
         }
 
-        // Masterwork, and what an upgraded item had earned, set on the item the craft makes.
+        // Masterwork, and what an upgraded item had earned, set on the item the craft makes. An upgrade that
+        // breaks the item adds its materials through the same call, and those are left plain.
         [HarmonyPatch(typeof(Inventory), nameof(Inventory.AddItem), typeof(string), typeof(int), typeof(int), typeof(int), typeof(long), typeof(string), typeof(Vector2i), typeof(bool), typeof(bool), typeof(bool))]
         private static class Crafted {
-            private static void Postfix(ItemDrop.ItemData __result) {
-                if (!crafting || __result == null) { return; }
+            private static void Postfix(string name, ItemDrop.ItemData __result) {
+                if (!crafting || __result == null || name != craftedPrefab) { return; }
                 if (upgradedData != null) {
                     foreach (KeyValuePair<string, string> entry in upgradedData) { __result.m_customData[entry.Key] = entry.Value; }
                 }
@@ -154,29 +160,40 @@ namespace AesirLineage.powers {
         [HarmonyPatch(typeof(Piece.Requirement), nameof(Piece.Requirement.GetAmount))]
         private static class CraftCost {
             private static void Postfix(ref int __result) {
-                if ((!crafting && !showingCraftCost) || __result <= 0 || !PowerSet.Has(Power.CraftCostPenalty, out float more)) { return; }
+                if (!pricingRecipe || __result <= 0 || !PowerSet.Has(Power.CraftCostPenalty, out float more)) { return; }
                 __result = Mathf.CeilToInt(__result * (1f + more / 100f));
             }
         }
 
+        private static void StartPricing(bool recipe, out bool before) {
+            before = pricingRecipe;
+            if (recipe) { pricingRecipe = true; }
+        }
+
         [HarmonyPatch(typeof(Player), nameof(Player.HaveRequirements), typeof(Recipe), typeof(bool), typeof(int), typeof(int))]
         private static class CraftCheck {
-            private static void Prefix(out bool __state) {
-                __state = showingCraftCost;
-                showingCraftCost = true;
-            }
+            private static void Prefix(out bool __state) => StartPricing(true, out __state);
+            private static void Finalizer(bool __state) { pricingRecipe = __state; }
+        }
 
-            private static void Finalizer(bool __state) { showingCraftCost = __state; }
+        // A recipe that takes only one of its ingredients picks it, and how many, here.
+        [HarmonyPatch(typeof(Player), nameof(Player.GetFirstRequiredItem))]
+        private static class CraftOneIngredient {
+            private static void Prefix(out bool __state) => StartPricing(true, out __state);
+            private static void Finalizer(bool __state) { pricingRecipe = __state; }
         }
 
         [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.SetupRequirement))]
         private static class CraftCostShown {
-            private static void Prefix(bool craft, out bool __state) {
-                __state = showingCraftCost;
-                if (craft) { showingCraftCost = true; }
-            }
+            private static void Prefix(bool craft, out bool __state) => StartPricing(craft, out __state);
+            private static void Finalizer(bool __state) { pricingRecipe = __state; }
+        }
 
-            private static void Finalizer(bool __state) { showingCraftCost = __state; }
+        // Building uses this call too, so only a craft's is raised.
+        [HarmonyPatch(typeof(Player), nameof(Player.ConsumeResources))]
+        private static class CraftCostTaken {
+            private static void Prefix(out bool __state) => StartPricing(crafting, out __state);
+            private static void Finalizer(bool __state) { pricingRecipe = __state; }
         }
 
         // ---- Weapon-lore ----

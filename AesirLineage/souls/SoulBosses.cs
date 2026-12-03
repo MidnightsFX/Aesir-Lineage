@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using AesirLineage.common;
+using AesirLineage.ragnarok;
 using static AesirLineage.common.Deities;
 
 namespace AesirLineage.souls {
@@ -62,26 +63,47 @@ namespace AesirLineage.souls {
         }
 
         /// <summary>
-        /// What a boss is known by: the global key it sets when it dies, or for one that sets none, its
-        /// prefab name. The Deep North's Kall Fimbulbringer sets no key, so his last stage, FrozenKing_p3,
-        /// is listed by name.
+        /// What a boss is known by: the global key it sets when it dies, or its prefab name when it sets none
+        /// or <c>SoulBosses</c> lists it by that name. Configs written before Kall Fimbulbringer's last stage
+        /// was known to set defeated_frozenking_p3 list him as FrozenKing_p3, and keep working.
         /// </summary>
-        internal static string BossKey(Character boss) =>
-            string.IsNullOrEmpty(boss.m_defeatSetGlobalKey) ? Utils.GetPrefabName(boss.gameObject) : boss.m_defeatSetGlobalKey;
+        internal static string BossKey(Character boss) {
+            string key = boss.m_defeatSetGlobalKey;
+            string prefab = Utils.GetPrefabName(boss.gameObject);
+            if (string.IsNullOrEmpty(key) || (!Bosses().ContainsKey(key) && Bosses().ContainsKey(prefab))) { return prefab; }
+            return key;
+        }
 
         /// <summary>
-        /// Runs where the boss is owned. A mapped boss raises its soul above where it fell when a player
-        /// within <c>SoulReclaimRange</c> hasn't claimed it this run. When every player there has, none rises.
+        /// Runs where the boss is owned. A mapped boss, or with <c>WorldBossSouls</c> a world boss of Ragnarok,
+        /// raises its soul above where it fell when a player within <c>SoulReclaimRange</c> hasn't claimed it
+        /// this run. When every player there has, none rises.
         /// </summary>
         [HarmonyPatch(typeof(Character), nameof(Character.OnDeath))]
         private static class BossDeath {
             private static void Prefix(Character __instance) {
                 if (__instance == null || __instance is Player) { return; }
                 if (__instance.m_nview == null || !__instance.m_nview.IsValid() || !__instance.m_nview.IsOwner()) { return; }
+                Vector3 at = __instance.transform.position;
                 string bossKey = BossKey(__instance);
-                if (!TryGetDeity(bossKey, out Deity deity) || !PlayerOwed(bossKey, __instance.transform.position)) { return; }
-                SoulOfPower.Spawn(deity, bossKey, __instance.transform.position + Vector3.up * SoulOfPower.Height);
+                if (!TryGetDeity(bossKey, out Deity deity)) {
+                    RagnarokWorldBosses.WorldBoss worldBoss = ValConfig.WorldBossSouls.Value ? RagnarokWorldBosses.Of(__instance) : null;
+                    if (worldBoss == null) { return; }
+                    bossKey = worldBoss.Prefab;
+                    deity = worldBoss.Deity;
+                    at = OnGround(at);
+                }
+                if (PlayerOwed(bossKey, at)) { SoulOfPower.Spawn(deity, bossKey, at + Vector3.up * SoulOfPower.Height); }
             }
+        }
+
+        // Hraesvelgr dies in flight, and its soul would hang out of reach where it fell. The ray starts just above
+        // the boss, so a roof over it is not taken for the ground.
+        private static Vector3 OnGround(Vector3 at) {
+            if (ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(at, out float ground, 1) && ground < at.y) {
+                at.y = Mathf.Max(ground, ZoneSystem.instance.m_waterLevel);
+            }
+            return at;
         }
     }
 }

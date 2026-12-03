@@ -5,8 +5,10 @@ for AesirLineageUnity.
 
 The model faces -Y with Z up, its feet at Z 0: a gargoyle-like bat hanging upright with its wings raised in a V, a
 pair of clawed arms in front, legs with backward knees and a spiked tail. Bones were placed from plots of the mesh.
-Clips are in place (the root never travels), at 30 fps; each attack's strike frame is listed in CLIPS for the Unity
-side to put the game's OnAttackTrigger event on.
+The forge made the tail a short stub; it is drawn out here (see lengthen_tail). Clips are in place (the root never
+travels), at 30 fps; each attack's strike frame is listed in CLIPS for the Unity side to put the game's
+OnAttackTrigger event on. It fights both in the air and landed, so there are clips for each, and for landing and
+taking off between them.
 """
 
 import json
@@ -16,9 +18,6 @@ import sys
 import bpy
 from mathutils import Quaternion, Vector
 
-argv = sys.argv[sys.argv.index("--") + 1:]
-OUT_BLEND, OUT_FBX = argv[0], argv[1]
-BONES_JSON = argv[2] if len(argv) > 2 else None
 NAME = "Hraesvelgr"
 FPS = 30
 
@@ -159,6 +158,90 @@ def transfer_weights(src, dst, arm):
 
 
 # ---------------------------------------------------------------------------------------------------------------
+# The tail: past its first quarter the stub is drawn out to TAIL_STRETCH times its length, thinning, and bending up
+# from its own slope to a little above level so the tip clears the ground when it stands. Its two bones become four.
+# The skin weights of the first two pick out what is tail, so the legs beside it stay put.
+# ---------------------------------------------------------------------------------------------------------------
+
+TAIL_ROOT = Vector(CENTRE["Tail1"][0])
+TAIL_STUB_TIP = Vector(CENTRE["Tail2"][1])
+TAIL_KEEP = 0.25
+TAIL_STRETCH = 2.8
+TAIL_END_PITCH = math.radians(-8)
+TAIL_THIN = 0.6
+TAIL_BONES = 4
+
+
+def tail_shape():
+    stub = TAIL_STUB_TIP - TAIL_ROOT
+    pitch = math.atan2(-stub.z, stub.y)
+    keep = stub.length * TAIL_KEEP
+    drawn = (stub.length - keep) * TAIL_STRETCH
+    return pitch, keep, drawn
+
+
+def tail_point(arc):
+    """The drawn-out tail's centre line `arc` from Tail1's head, and its downward pitch there. The pitch turns evenly
+    along the drawn part, which makes the line an arc of a circle."""
+    p0, keep, drawn = tail_shape()
+    start = TAIL_ROOT + Vector((0, math.cos(p0), -math.sin(p0))) * min(arc, keep)
+    if arc <= keep:
+        return start, p0
+    turn = (TAIL_END_PITCH - p0) / drawn
+    along = min(arc - keep, drawn)
+    pitch = p0 + turn * along
+    point = start + Vector((0, (math.sin(pitch) - math.sin(p0)) / turn, (math.cos(pitch) - math.cos(p0)) / turn))
+    return point + Vector((0, math.cos(pitch), -math.sin(pitch))) * (arc - keep - along), pitch
+
+
+def lengthen_tail(arm, meshes):
+    p0, keep, drawn = tail_shape()
+    along0 = Vector((0, math.cos(p0), -math.sin(p0)))
+    up0 = Vector((0, math.sin(p0), math.cos(p0)))
+    seg = (keep + drawn) / TAIL_BONES
+    for obj in meshes:
+        names = {g.index: g.name for g in obj.vertex_groups}
+        for n in range(1, TAIL_BONES + 1):
+            if f"Tail{n}" not in obj.vertex_groups:
+                obj.vertex_groups.new(name=f"Tail{n}")
+        for v in obj.data.vertices:
+            tail = [(g.group, g.weight) for g in v.groups if names[g.group].startswith("Tail")]
+            w = sum(wt for _, wt in tail)
+            if w <= 0:
+                continue
+            rel = v.co - TAIL_ROOT
+            s = rel.dot(along0)
+            arc = s if s <= keep else keep + (s - keep) * TAIL_STRETCH
+            point, pitch = tail_point(arc)
+            thin = 1 - (1 - TAIL_THIN) * min(max((arc - keep) / drawn, 0.0), 1.0)
+            up = Vector((0, math.sin(pitch), math.cos(pitch)))
+            moved = point + (Vector((rel.x, 0, 0)) + up * rel.dot(up0)) * thin
+            v.co = v.co.lerp(moved, w)
+            # Shared between the two nearest bones by where along the tail it now lies, so it bends smoothly.
+            for gi, _ in tail:
+                obj.vertex_groups[names[gi]].remove([v.index])
+            x = min(max(arc / seg - 0.5, 0.0), TAIL_BONES - 1.0)
+            i = min(int(x), TAIL_BONES - 2)
+            f = x - i
+            for n, share in ((i + 1, 1 - f), (i + 2, f)):
+                if share > 0:
+                    obj.vertex_groups[f"Tail{n}"].add([v.index], w * share, "ADD")
+        limit_and_normalise(obj)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.data.edit_bones
+    parent = eb["Hips"]
+    for n in range(1, TAIL_BONES + 1):
+        b = eb.get(f"Tail{n}") or eb.new(f"Tail{n}")
+        b.head, b.tail = tail_point(seg * (n - 1))[0], tail_point(seg * n)[0]
+        b.align_roll(Vector((0, 0, 1)))
+        b.parent = parent
+        b.use_connect = n > 1
+        parent = b
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+# ---------------------------------------------------------------------------------------------------------------
 # Clips: keys of poses at normalised times, smoothstepped between. A pose turns bones about the armature's axes
 # (as their parents carry them) and may offset and turn the root. L turns are mirrored onto R.
 # ---------------------------------------------------------------------------------------------------------------
@@ -178,14 +261,16 @@ def mirror(steps):
 
 
 def expand(pose):
-    """`W.Wing1` style keys mean both sides: L as given, R mirrored."""
+    """`W.Wing1` style keys mean both sides: L as given, R mirrored. A side's own key adds to them."""
     out = {}
     for k, v in pose.items():
-        if k.startswith("W."):
-            out["L." + k[2:]] = v
-            out["R." + k[2:]] = mirror(v)
-        else:
+        if k.startswith("_"):
             out[k] = v
+        elif k.startswith("W."):
+            for side, steps in (("L.", v), ("R.", mirror(v))):
+                out[side + k[2:]] = out.get(side + k[2:], []) + steps
+        else:
+            out[k] = out.get(k, []) + list(v)
     return out
 
 
@@ -208,6 +293,25 @@ def wings(up):
     }
 
 
+def folded(f=1.0):
+    """Wings folded as it stands, wrists up by its head and the fingers down its back: 1 folded, 0 the rest V."""
+    return {
+        "W.Wing1": [("Z", 40 * f), ("Y", 10 * f)],
+        "W.Wing2": [("Y", -10 * f), ("Z", 10 * f)],
+        "W.Finger1": [("Y", 95 * f), ("Z", 25 * f)],
+        "W.Finger2": [("Y", 60 * f), ("Z", 20 * f)],
+        "W.Finger3": [("Y", 25 * f), ("Z", 15 * f)],
+        "W.Finger1b": [("Y", 15 * f)],
+        "W.Finger2b": [("Y", 10 * f)],
+        "W.Finger3b": [("Y", 5 * f)],
+    }
+
+
+def tail(*bends, axis="X"):
+    """Turns for Tail1 onwards; +X lifts, Z swings it to its left."""
+    return {f"Tail{i + 1}": [(axis, d)] for i, d in enumerate(bends) if d}
+
+
 def merge(*poses):
     out = {}
     for p in poses:
@@ -216,31 +320,59 @@ def merge(*poses):
     return out
 
 
-HOVER_UP = merge(wings(-0.15), {"Tail1": [("X", 8)], "W.Thigh": [("X", -8)], "_offset": (0, 0, -0.01)})
-HOVER_DOWN = merge(wings(0.95), {"Chest": [("X", 6)], "Tail1": [("X", -8)], "W.Thigh": [("X", 6)], "_offset": (0, 0, 0.03)})
-FLY_BASE = {"_turn": [("X", 55)], "_offset": (0, 0.12, 0.28), "Neck": [("X", -25)], "Head": [("X", -20)],
-            "W.Thigh": [("X", -45)], "W.Shin": [("X", 20)], "Tail1": [("X", -20)], "W.UpperArm": [("X", -30)]}
+def legs(l_thigh, l_shin, l_foot, r_thigh, r_shin, r_foot):
+    return {"L.Thigh": [("X", l_thigh)], "L.Shin": [("X", l_shin)], "L.Foot": [("X", l_foot)],
+            "R.Thigh": [("X", r_thigh)], "R.Shin": [("X", r_shin)], "R.Foot": [("X", r_foot)]}
+
+
+HOVER_UP = merge(wings(-0.15), tail(8, 0, -6, -8), {"W.Thigh": [("X", -8)], "_offset": (0, 0, -0.01)})
+HOVER_DOWN = merge(wings(0.95), tail(-8, 0, 6, 8), {"Chest": [("X", 6)], "W.Thigh": [("X", 6)], "_offset": (0, 0, 0.03)})
+FLY_BASE = merge(tail(-20, 0, -8, -10), {"_turn": [("X", 55)], "_offset": (0, 0.12, 0.28), "Neck": [("X", -25)], "Head": [("X", -20)],
+                                         "W.Thigh": [("X", -45)], "W.Shin": [("X", 20)], "W.UpperArm": [("X", -30)]})
 NEUTRAL = wings(0.3)
+
+# On the ground: hunched forward a little, arms raised to claw, the tail's end lowered toward the ground.
+STAND = merge(folded(), tail(0, 0, -6, -8), {"Chest": [("X", 8)], "Neck": [("X", -6)], "W.UpperArm": [("X", -15)],
+                                             "W.Forearm": [("X", -20)]})
+
+
+def stand(*poses):
+    return merge(STAND, *poses)
+
+
+# A step: the leading leg reaching forward, the trailing one pushing off; the arms swing against the legs, the tail
+# against the hips. `lead` is "L" or "R".
+def step(lead, reach, push, sway):
+    sign = 1 if lead == "L" else -1
+    other = "R" if lead == "L" else "L"
+    return merge(
+        {f"{lead}.Thigh": [("X", -reach)], f"{lead}.Shin": [("X", 6)], f"{lead}.Foot": [("X", -12)],
+         f"{other}.Thigh": [("X", push)], f"{other}.Shin": [("X", 8)], f"{other}.Foot": [("X", 25)],
+         f"{lead}.UpperArm": [("X", 10)], f"{other}.UpperArm": [("X", -20)],
+         "Hips": [("Z", 5 * sign)], "Chest": [("Z", -5 * sign)]},
+        tail(0, -3 * sign * sway, -6 * sign * sway, -8 * sign * sway, axis="Z"))
+
+
+def passing(lifted, lift):
+    planted = "R" if lifted == "L" else "L"
+    return {f"{lifted}.Thigh": [("X", -8)], f"{lifted}.Shin": [("X", -lift)], f"{lifted}.Foot": [("X", -10)],
+            f"{planted}.Thigh": [("X", 2)], "Chest": [("X", 2)]}
+
+
+RUN_LEAN = merge(folded(0.55), wings(0.15), {"_turn": [("X", 12)], "Chest": [("X", 10)], "Neck": [("X", -14)], "Head": [("X", -6)],
+                                             "W.UpperArm": [("X", 15)]}, tail(10, 0, 4, 4))
 
 CLIPS = {
     # name: (frames, loop, strike time (normalised) or None, keys)
     "Hover": (30, True, None, [(0.0, HOVER_UP), (0.42, HOVER_DOWN), (1.0, HOVER_UP)]),
-    "Fly": (22, True, None, [(0.0, merge(FLY_BASE, wings(-0.25))), (0.45, merge(FLY_BASE, wings(1.1), {"Chest": [("X", 6)]})),
-                             (1.0, merge(FLY_BASE, wings(-0.25)))]),
-    "Bite": (27, False, 0.5, [
-        (0.0, NEUTRAL),
-        (0.35, merge(wings(-0.3), {"Neck": [("X", -15)], "Head": [("X", -25)], "Jaw": [("X", 38)], "Chest": [("X", -12)],
-                                   "W.UpperArm": [("X", -50)], "_offset": (0, 0.05, 0.02)})),
-        (0.5, merge(wings(0.6), {"Neck": [("X", 28)], "Head": [("X", 30)], "Jaw": [("X", 2)], "Chest": [("X", 22)],
-                                 "W.UpperArm": [("X", -70)], "W.Forearm": [("X", -30)], "_offset": (0, -0.09, -0.02)})),
-        (0.7, merge(wings(0.4), {"Neck": [("X", 15)], "Head": [("X", 12)], "Chest": [("X", 10)], "_offset": (0, -0.04, 0)})),
-        (1.0, NEUTRAL)]),
+    "Fly": (22, True, None, [(0.0, merge(FLY_BASE, wings(-0.25), tail(0, 4))), (0.45, merge(FLY_BASE, wings(1.1), tail(0, -4), {"Chest": [("X", 6)]})),
+                             (1.0, merge(FLY_BASE, wings(-0.25), tail(0, 4)))]),
     "Gale": (42, False, 0.55, [
         (0.0, NEUTRAL),
-        (0.4, merge(wings(-0.45), {"W.Wing1": [("Z", 28)], "Chest": [("X", -16)], "Head": [("X", -12)], "Tail1": [("X", 15)],
-                                   "_offset": (0, 0.04, 0.04)})),
-        (0.55, merge(wings(1.25), {"W.Wing1": [("Z", -38)], "W.Wing2": [("Z", -12)], "Chest": [("X", 22)], "Head": [("X", 10)],
-                                   "Tail1": [("X", -12)], "_offset": (0, -0.03, -0.03)})),
+        (0.4, merge(wings(-0.45), tail(15, 0, 6, 6), {"W.Wing1": [("Z", 28)], "Chest": [("X", -16)], "Head": [("X", -12)],
+                                                      "_offset": (0, 0.04, 0.04)})),
+        (0.55, merge(wings(1.25), tail(-12, 0, -6, -8), {"W.Wing1": [("Z", -38)], "W.Wing2": [("Z", -12)], "Chest": [("X", 22)],
+                                                         "Head": [("X", 10)], "_offset": (0, -0.03, -0.03)})),
         (0.75, merge(wings(1.0), {"W.Wing1": [("Z", -25)], "Chest": [("X", 15)]})),
         (1.0, NEUTRAL)]),
     "Call": (48, False, 0.45, [
@@ -262,10 +394,75 @@ CLIPS = {
     "Death": (45, False, None, [
         (0.0, NEUTRAL),
         (0.2, merge(wings(-0.2), {"Chest": [("X", -22)], "Head": [("X", -30)], "Jaw": [("X", 40)], "_offset": (0, 0.05, 0.02)})),
-        (1.0, merge(wings(1.0), {"W.Wing1": [("Z", 40)], "W.Wing2": [("Y", 70)], "W.Finger1": [("Y", 35)], "W.Finger2": [("Y", 40)],
-                                 "W.Finger3": [("Y", 45)], "W.Thigh": [("X", 45)], "W.Shin": [("X", -40)], "Head": [("X", 25)],
-                                 "Jaw": [("X", 20)], "Tail1": [("X", 25)], "_turn": [("X", 75)], "_offset": (0, -0.05, 0.12)}))]),
+        (1.0, merge(wings(1.0), tail(25, 10, 10), {"W.Wing1": [("Z", 40)], "W.Wing2": [("Y", 70)], "W.Finger1": [("Y", 35)],
+                                                   "W.Finger2": [("Y", 40)], "W.Finger3": [("Y", 45)], "W.Thigh": [("X", 45)],
+                                                   "W.Shin": [("X", -40)], "Head": [("X", 25)], "Jaw": [("X", 20)],
+                                                   "_turn": [("X", 75)], "_offset": (0, -0.05, 0.12)}))]),
+
+    "Idle": (60, True, None, [
+        (0.0, stand(tail(0, -3, -6, -8, axis="Z"))),
+        (0.5, stand(folded(-0.06), tail(0, 3, 6, 8, axis="Z"), {"Chest": [("X", -3)], "Neck": [("Z", 10)], "Head": [("X", -4)]})),
+        (1.0, stand(tail(0, -3, -6, -8, axis="Z")))]),
+    "Walk": (26, True, None, [
+        (0.0, stand(step("L", 28, 24, 1))),
+        (0.25, stand(passing("R", 45))),
+        (0.5, stand(step("R", 28, 24, 1))),
+        (0.75, stand(passing("L", 45))),
+        (1.0, stand(step("L", 28, 24, 1)))]),
+    "Run": (14, True, None, [
+        (0.0, merge(RUN_LEAN, step("L", 42, 38, 1.5), wings(0.25))),
+        (0.25, merge(RUN_LEAN, passing("R", 65), wings(-0.1))),
+        (0.5, merge(RUN_LEAN, step("R", 42, 38, 1.5), wings(0.25))),
+        (0.75, merge(RUN_LEAN, passing("L", 65), wings(-0.1))),
+        (1.0, merge(RUN_LEAN, step("L", 42, 38, 1.5), wings(0.25)))]),
+    # From the air: wings flared back to brake, legs reaching down, then a crouch as it comes down and stands.
+    "Land": (30, False, None, [
+        (0.0, merge(wings(-0.1), tail(5), {"W.Thigh": [("X", -15)], "W.Shin": [("X", 10)]})),
+        (0.3, merge(wings(-0.45), tail(12, 0, 6, 6), {"W.Wing1": [("Z", 25)], "Chest": [("X", -10)], "W.Thigh": [("X", -25)],
+                                                      "W.Shin": [("X", 15)]})),
+        (0.5, merge(folded(0.4), wings(0.5), tail(10, 0, -4, -6), {"Chest": [("X", 22)], "Neck": [("X", -10)],
+                                                                   "W.Thigh": [("X", 15)], "W.Shin": [("X", -30)], "W.Foot": [("X", 15)]})),
+        (0.75, stand(folded(-0.2), {"Chest": [("X", 4)]})),
+        (1.0, STAND)]),
+    # A crouch, a leap on one great downbeat, and into the hover.
+    "TakeOff": (27, False, None, [
+        (0.0, STAND),
+        (0.3, merge(wings(-0.45), tail(10, 0, 4, 4), {"Chest": [("X", 22)], "Neck": [("X", -12)], "W.Thigh": [("X", 18)],
+                                                      "W.Shin": [("X", -35)], "W.Foot": [("X", 15)]})),
+        (0.5, merge(wings(1.15), tail(-10, 0, -6, -6), {"Chest": [("X", -4)], "W.Thigh": [("X", -5)], "W.Shin": [("X", 10)],
+                                                        "W.Foot": [("X", 30)], "_offset": (0, 0, 0.03)})),
+        (0.75, merge(wings(-0.2), tail(6), {"W.Thigh": [("X", -10)], "_offset": (0, 0, 0.015)})),
+        (1.0, HOVER_UP)]),
+    "Bite": (30, False, 0.5, [
+        (0.0, STAND),
+        (0.35, stand(folded(-0.4), tail(10, 0, 4, 4), {"Neck": [("X", -20)], "Head": [("X", -25)], "Jaw": [("X", 40)], "Chest": [("X", -14)],
+                                                       "W.UpperArm": [("X", -25)], "_offset": (0, 0.03, 0)})),
+        # The chest pitches it forward; neck and head stay near level so the jaws thrust out rather than down.
+        (0.5, stand(tail(-6, 0, -4, -4), {"Neck": [("X", 4)], "Head": [("X", -6)], "Jaw": [("X", 3)], "Chest": [("X", 20)],
+                                          "W.UpperArm": [("X", -40)], "W.Thigh": [("X", -10)], "_offset": (0, -0.08, 0)})),
+        (0.7, stand({"Neck": [("X", 2)], "Head": [("X", -2)], "Jaw": [("X", 10)], "Chest": [("X", 12)], "_offset": (0, -0.04, 0)})),
+        (1.0, STAND)]),
+    # The right arm raised high and out with the shoulders turned back, then raked across in front. Turns apply in
+    # order, so the arm is swung out (Y) before it is swung forward (X).
+    "Claw": (36, False, 0.5, [
+        (0.0, STAND),
+        (0.38, stand(folded(-0.3), tail(0, 6, 10, 12, axis="Z"), {"Chest": [("Z", -25), ("X", -8)], "Neck": [("Z", 12)],
+                                                                   "R.UpperArm": [("Y", 120), ("X", 15)], "R.Forearm": [("X", -40)],
+                                                                   "_offset": (0, 0.02, 0)})),
+        (0.5, stand(tail(0, -6, -10, -12, axis="Z"), {"Chest": [("Z", 25), ("X", 18)], "Neck": [("Z", -6)],
+                                                      "R.UpperArm": [("X", -70), ("Z", 20)], "R.Forearm": [("X", -10)],
+                                                      "_offset": (0, -0.04, 0)})),
+        (0.7, stand({"Chest": [("Z", 30), ("X", 12)], "R.UpperArm": [("X", -40), ("Z", 50)], "_offset": (0, -0.03, 0)})),
+        (1.0, STAND)]),
 }
+
+# Clips (or the part of one, in normalised time) that stand on the ground: each frame the root is moved so that the
+# lower foot is where the feet are at rest, which keeps the feet on the ground through steps and crouches. Landing
+# and taking off ease it in and out.
+GROUNDED = {"Idle": (0.0, 1.0), "Walk": (0.0, 1.0), "Run": (0.0, 1.0), "Bite": (0.0, 1.0), "Claw": (0.0, 1.0),
+            "Land": (0.45, 1.0), "TakeOff": (0.0, 0.4)}
+FEET = ("L.Foot", "R.Foot")
+EASE = 0.1
 
 
 def pose_at(keys, t):
@@ -275,15 +472,27 @@ def pose_at(keys, t):
     return expand(keys[-1][1]), expand(keys[-1][1]), 0.0
 
 
-def bake(arm, name, frames, keys):
+def lowest_foot(arm):
+    return min(min(arm.pose.bones[f].head.z, arm.pose.bones[f].tail.z) for f in FEET)
+
+
+def bake(arm, name, frames, keys, report):
     action = bpy.data.actions.new(name)
     action.use_fake_user = True
     arm.animation_data_create()
     arm.animation_data.action = action
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    rest_foot = lowest_foot(arm)
+    root = arm.pose.bones["Root"]
+    ground = GROUNDED.get(name)
+    planted = []
     for f in range(frames + 1):
-        p0, p1, s = pose_at(keys, f / frames)
+        t = f / frames
+        p0, p1, s = pose_at(keys, t)
         for pb in arm.pose.bones:
             q0, q1 = turn(p0.get(pb.name, [])), turn(p1.get(pb.name, []))
             if pb.name == "Root":
@@ -291,20 +500,36 @@ def bake(arm, name, frames, keys):
             q = q0.slerp(q1, s)
             rest = pb.bone.matrix_local.to_quaternion()
             pb.rotation_quaternion = rest.inverted() @ q @ rest
-            if pb.name == "Root":
-                o0, o1 = Vector(p0.get("_offset", (0, 0, 0))), Vector(p1.get("_offset", (0, 0, 0)))
-                pb.location = pb.bone.matrix_local.to_3x3().inverted() @ o0.lerp(o1, s)
-            else:
-                pb.location = (0, 0, 0)
+            pb.location = (0, 0, 0)
+        offset = Vector(p0.get("_offset", (0, 0, 0))).lerp(Vector(p1.get("_offset", (0, 0, 0))), s)
+        to_root = root.bone.matrix_local.to_3x3().inverted()
+        root.location = to_root @ offset
+        if ground:
+            bpy.context.view_layer.update()
+            lo, hi = ground
+            weight = min(smooth((t - lo) / EASE) if lo > 0 else 1.0, smooth((hi - t) / EASE) if hi < 1 else 1.0)
+            offset.z += (rest_foot - lowest_foot(arm)) * weight
+            root.location = to_root @ offset
+            bpy.context.view_layer.update()
+            foot = min(FEET, key=lambda b: arm.pose.bones[b].tail.z)
+            planted.append((foot, arm.pose.bones[foot].tail.y))
+        for pb in arm.pose.bones:
             pb.keyframe_insert("rotation_quaternion", frame=f)
             pb.keyframe_insert("location", frame=f)
     action.use_frame_range = True
     action.frame_start, action.frame_end = 0, frames
     arm.animation_data.action = None
-    return action
+    # How fast the planted foot slides back under the body: the ground speed (in the model's units) at which the
+    # clip's feet don't skate.
+    slides = [b[1] - a[1] for a, b in zip(planted, planted[1:]) if a[0] == b[0]]
+    if slides:
+        report["foot_speed"] = round(sum(slides) / len(slides) * FPS, 3)
 
 
 def main():
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    out_blend, out_fbx = argv[0], argv[1]
+    bones_json = argv[2] if len(argv) > 2 else None
     scene = bpy.context.scene
     scene.render.fps = FPS
     lods = sorted([o for o in scene.objects if o.type == "MESH" and "_LOD" in o.name], key=lambda o: o.name)
@@ -314,26 +539,28 @@ def main():
     for i, o in enumerate(lods):
         o.name = f"{NAME}_LOD{i}"
     arm = build_armature()
-    if BONES_JSON:
-        json.dump({n: [list(h), list(t)] for n, (h, t, _) in all_bones().items()}, open(BONES_JSON, "w"))
     skin(lods[0], arm)
     for o in lods[1:]:
         transfer_weights(lods[0], o, arm)
+    lengthen_tail(arm, lods)
+    if bones_json:
+        json.dump({b.name: [list(b.head_local), list(b.tail_local)] for b in arm.data.bones}, open(bones_json, "w"))
     report = {"unweighted": sum(1 for v in lods[0].data.vertices if not v.groups)}
     for name, (frames, loop, strike, keys) in CLIPS.items():
-        bake(arm, name, frames, keys)
-        report[name] = {"frames": frames, "seconds": frames / FPS, "loop": loop, "strike": None if strike is None else round(strike * frames / FPS, 3)}
+        report[name] = {"frames": frames, "seconds": round(frames / FPS, 3), "loop": loop,
+                        "strike": None if strike is None else round(strike * frames / FPS, 3)}
+        bake(arm, name, frames, keys, report[name])
     for pb in arm.pose.bones:
         pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
     for o in lods:
         o.hide_render = False
-    bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
+    bpy.ops.wm.save_as_mainfile(filepath=out_blend)
     for o in scene.objects:
         o.select_set(o in lods or o == arm)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.export_scene.fbx(
-        filepath=OUT_FBX, use_selection=True, object_types={"MESH", "ARMATURE"},
+        filepath=out_fbx, use_selection=True, object_types={"MESH", "ARMATURE"},
         apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", mesh_smooth_type="FACE",
         use_mesh_modifiers=False, add_leaf_bones=False, use_armature_deform_only=True,
         bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
@@ -341,4 +568,5 @@ def main():
     print("REPORT" + json.dumps(report))
 
 
-main()
+if __name__ == "__main__":
+    main()

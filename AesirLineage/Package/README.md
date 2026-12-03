@@ -19,7 +19,7 @@ The mod aims to stay close to even on power. It can make your journey much easie
 - **Looks.** Each deity's aura, wings, footprints, weapon glow and kill effect, earned with their stars and chosen in the star map. Purely for show, and a server can turn them off.
 - **Quick setup.** A short tutorial on first launch chooses how your world plays, and opens again any time from Mod Config.
 - **An optional progression lock.** Gear, food and building from each biome stay sealed until you defeat the boss before it.
-- **An optional Ragnarök.** A cycle that ends in a world boss: creatures grow bolder, heralds roam the world, a ring of fire closes in, and when the countdown runs out one of three world bosses rises inside it. Heralds give star points, and each Ascension brings Ragnarök closer.
+- **An optional Ragnarök.** A cycle that ends in a world boss: creatures grow bolder, heralds roam the world, a ring of fire closes in, and when the countdown runs out one of eight world bosses rises inside it. Heralds and world bosses give star points, and each Ascension brings Ragnarök closer.
 - **Eternal Hall.** The shrines can give you an island of your own.
 
 ## The deities
@@ -52,7 +52,7 @@ Star points belong to one deity and are spent in that deity's star map. A _run_ 
 
   | Source | Points |
   | ----------- | ----------- |
-  | Claiming a boss's Soul of Power | 1, once per boss per run |
+  | Claiming a boss's Soul of Power, Ragnarök's world bosses included | 1, once per boss per run |
   | First kill of a miniboss (Brenna, Geirrhafa, Zil and Thungr, the Fallen Valkyrie) | 1, once per miniboss per run |
   | Killing a herald of Ragnarök (with the Ragnarök cycle on) | 1 for the herald's deity, every kill |
   | Completing a shrine quest | 1, with a new quest every 5 in-game days |
@@ -140,17 +140,22 @@ Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives
 - **Heralds appear.** In the last tenth of the cycle, heralds of Ragnarök roam near players in the main world: one larger, tougher creature for each biome, with a boss health bar. Each herald killed gives its biome's deity a star point.
 - **Surtr's fire closes in.** From 30 in-game days before Ragnarök to 3 days before it, a ring closes in on the main world in ten steps, until only its last circle, about a fifth of the world, is left. Each cycle the last circle is somewhere new, chosen to hold plenty of land. The map and minimap show the ring: red where it has closed, yellow where it is still to close, and a brighter line where it closes next. The countdown says when it next closes.
 - **Outside the ring** creatures hit twice as hard. With `RingTrueDamage` on, the fire also burns you every second, past armor and resistances: one stack as you step out and one more for each minute you stay, up to one for each step the ring has closed, falling by one for each minute back inside. Dungeons count by where they lie, so one under a closed part of the world is outside too. Eternal Hall's islands are never outside it.
-- **Ragnarök comes.** When the countdown runs out, a world boss rises near a player in the main world and hunts the nearest player, and the countdown gives way to "Ragnarök now!". It lasts until the boss is killed: creatures keep spawning at their fastest and heralds keep coming. If nobody is in the main world, the boss rises near the next player who goes there. With the ring on, it rises only inside the last circle, near the first player there.
-- **Kill it** and Ragnarök is turned back: the next cycle begins. Nothing in the world is lost.
+- **Ragnarök comes.** When the countdown runs out, a world boss rises near a player in the main world and hunts the nearest player, and the countdown gives way to "Ragnarök now!". It lasts until the boss is killed: creatures keep spawning at their fastest and heralds keep coming. If nobody is in the main world, the boss rises near the next player who goes there. With the ring on, it rises only inside the last circle, near the first player there. The map and minimap mark the area it is in with its icon, like a raid, and the mark moves with the boss if it roams away.
+- **Kill it** and Ragnarök is turned back: the next cycle begins. Nothing in the world is lost. It leaves a Soul of Power for its deity, claimed like any boss's.
 - **Ascension brings it closer**, by 3 in-game days each time (see [Ascension](#ascension)).
 - **With Eternal Hall**, its islands stay calm: heralds and world bosses never appear there, and creatures there spawn as usual unless `ScaleIslandSpawns` is on.
 - **The world bosses**, one chosen at random each time:
 
-  | Boss | Looks like | Fights with |
-  | ----------- | ----------- | ----------- |
-  | Móðguðr | a crowned skull warden in a violet coat, wound in chains | A scream that blasts everyone near, bolts of purple magic, and skeletons raised to fight for her |
-  | Sinmara | a horned brute of cracked rock burning blue inside | Bursts of blue fire up close, a wide fire nova, and a blink that lands her beside you in flame |
-  | Hræsvelgr | a huge storm-grey bat with a skull for a face | A savage bite, gusts of wind flung from afar, and swarms of bats it keeps calling |
+  | Boss | Looks like | Fights with | Soul of |
+  | ----------- | ----------- | ----------- | ----------- |
+  | Móðguðr | a crowned skull warden in a violet coat, wound in chains | A scream that blasts everyone near, bolts of purple magic, and skeletons raised to fight for her | Baldur |
+  | Sinmara | a horned brute of cracked rock burning blue inside | Claws wreathed in blue fire up close, a leap from a few strides off that lands in a fire nova, and a blink that lands her beside you in flame | Hel |
+  | Hræsvelgr | a huge storm-grey bat with a skull for a face and a long spined tail | In the air, icy gusts flung from afar and swarms of bats it keeps calling; within half a minute, and every minute or so after, it lands for a while and fights on foot with a savage bite and raking claws | Víðarr |
+  | Níðhöggr | a wingless dragon of bone plates over charred hide, corpse-green fire burning all along it | Three balls of green fire spat at whoever keeps away, a lunge across the gap, and up close a raking claw and a long lunging bite, each drawn back a moment first so there is time to block or dodge, and a sweep of its tail | Freyja |
+  | Jörmungandr | a horned serpent of slate-green scales, 18 m from snout to tail | A bite from far down its length, globs of freezing venom that pool where they land, a slam of its tail on anyone beside or behind it, and coils that close round whoever stands near its head, holding them fast | Skaði |
+  | Fenrir | a colossal black wolf with massive fangs, in an iron collar and shackles hung with broken chain | Snaps of his jaws up close, a bite stepping in on his forepaws and a grab that shakes and rips, a leap jaws first at whoever stands a few strides off, the broken fetter Gleipnir lashed at whoever keeps away, binding them where they stand, and a howl that calls black wolves to his side; brought low, he breaks his last bonds and fights on faster and harder | Vör |
+  | Sæhrímnir | a scarred, mud-caked black boar with four tusks, the boar of Valhalla | A slash of its tusks, a goring heave that tosses whoever stands before it, and a charge from afar; the first time it falls it gets up again, half healed | Syn |
+  | Fjalarr | a gaunt black and blood-red rooster taller than a troll, with ember eyes and iron spurs | A stabbing peck, a beat of its wings that hurls whoever stands before it off their feet, a flapping leap that rakes its spurs into whoever keeps away, and a crow that staggers everyone near it and leaves them slow and short of breath | Gefjun |
 
   | Setting | Default | What it does |
   | ----------- | ----------- | ----------- |
@@ -158,6 +163,7 @@ Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives
   | `RagnarokCycleDays` | 30 | In-game days of countdown before Ragnarök |
   | `RagnarokWorldBoss` | on | A world boss rises at Ragnarök, and Ragnarök lasts until it is killed. Off, it passes at once |
   | `WorldBossHealthMultiplier` | 1 | How tough the world bosses are |
+  | `WorldBossSouls` | on | A slain world boss leaves a Soul of Power for its deity |
   | `SpawnRateStart`, `SpawnRateEnd` | 1, 3 | How often creatures spawn by day at the start and end of the cycle |
   | `NightSpawnRateStart`, `NightSpawnRateEnd` | 1, 3 | The same at night |
   | `ScaleIslandSpawns` | off | Eternal Hall's islands get the rising spawn rate too |
@@ -184,7 +190,7 @@ Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives
   | `al-ragnarok days <n>` | Sets the days left |
   | `al-ragnarok restart` | Starts the countdown over |
   | `al-ragnarok herald [biome]` | Places a herald near you |
-  | `al-ragnarok boss [name]` | Places a world boss near you, without starting Ragnarök: `Modgud`, `Sinmara` or `Hraesvelgr` |
+  | `al-ragnarok boss [name]` | Places a world boss near you, without starting Ragnarök: `Modgud`, `Sinmara`, `Hraesvelgr`, `Nidhogg`, `Jormungandr`, `Fenrir`, `Saehrimnir` or `Fjalarr` |
 
 ## Compatibility
 Can you use this with Epicloot? Can you use this with Jewelcrafting? _**Absolutely**_! I can't promise there will be no bugs or conflicts, but I am always interested in addressing those.

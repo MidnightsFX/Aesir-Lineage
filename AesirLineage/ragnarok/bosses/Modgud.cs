@@ -15,7 +15,19 @@ namespace AesirLineage.ragnarok.bosses {
             BossKit.Look(prefab, Glow);
             BossKit.Attach(prefab, (BossKit.Attachment("Ghost", "black_smoke", Body.Glow), "Hips"));
             BossKit.MakeHeavy(prefab, 400f);
+            // Her body moves only on physics steps while her legs animate every frame; uninterpolated, planted feet
+            // slide back and snap forward between steps.
+            prefab.GetComponent<Rigidbody>().interpolation = RigidbodyInterpolation.Interpolate;
             ghost.m_health = 3000f;
+            // The ghost walks at 5 m/s and runs at 4, while her forge clips step at 0.8 and 2.3 m/s at her size (the
+            // speeds of a planted foot in Walk and Run, in the model's units), so her feet skated. She moves a little
+            // faster than her clips and GaitSpeed plays them faster to match. Unalerted she moves at m_speed.
+            ghost.m_walkSpeed = 0.45f * scale;
+            ghost.m_speed = ghost.m_walkSpeed;
+            ghost.m_runSpeed = 1.5f * scale;
+            GaitSpeed gait = prefab.AddComponent<GaitSpeed>();
+            gait.m_clips = new[] { "Modgud_Walk", "Modgud_Run" };
+            gait.m_speeds = new[] { 0.36f * scale, 1.03f * scale };
             ghost.m_deathEffects = BossKit.WithCorpse(BossKit.Effects(BossKit.Recolored("AL_WorldBoss_Modgud_DeathFx", "vfx_ghost_death", Body.Glow, scale).name, "sfx_ghosts_death"), "Modgud", Glow);
             foreach (Light light in prefab.GetComponentsInChildren<Light>(true)) { light.range *= scale; }
 

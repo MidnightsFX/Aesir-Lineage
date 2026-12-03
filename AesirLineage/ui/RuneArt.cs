@@ -24,6 +24,8 @@ namespace AesirLineage.ui {
             { "hagalaz", new[] { Line(0.3f, 0.06f, 0.3f, 0.94f), Line(0.7f, 0.06f, 0.7f, 0.94f), Line(0.3f, 0.64f, 0.7f, 0.36f) } },
             // ᛇ
             { "eihwaz", new[] { Line(0.5f, 0.06f, 0.5f, 0.94f), Line(0.5f, 0.94f, 0.76f, 0.72f), Line(0.5f, 0.06f, 0.24f, 0.28f) } },
+            // ᚾ
+            { "nauthiz", new[] { Line(0.5f, 0.06f, 0.5f, 0.94f), Line(0.28f, 0.68f, 0.72f, 0.4f) } },
         };
 
         private static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();

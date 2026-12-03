@@ -29,12 +29,15 @@ namespace AesirLineage.EditorTools
             public string Name;
             public string Source;
             public float Scale;
+            // Layers of the source left out, by name.
+            public string[] Drop;
 
-            public Recipe(string name, string source, float scale = 1f)
+            public Recipe(string name, string source, float scale = 1f, params string[] drop)
             {
                 Name = name;
                 Source = source;
                 Scale = scale;
+                Drop = drop;
             }
         }
 
@@ -65,7 +68,8 @@ namespace AesirLineage.EditorTools
             new Recipe("al_vfx_skaldi_wings", "Frost/Wing_Frost", WingScale),
 
             // Syn: Fire for the soul and wings, and the Sunfire ring under her soul; her other effects are designs.
-            new Recipe("al_vfx_syn_soul_orb", "Fire/Orb_Fire", 1.6f),
+            // Without the fire orb's wide flare, which blinds everyone near the soul and turns the world round it gold.
+            new Recipe("al_vfx_syn_soul_orb", "Fire/Orb_Fire", 1.6f, "Flare_FatDot_Alpha"),
             new Recipe("al_vfx_syn_soul_ground", "Fire/MagicRing_Sunfire", 0.45f),
             new Recipe("al_vfx_syn_wings", "Fire/wing_fire", WingScale),
 
@@ -250,6 +254,9 @@ namespace AesirLineage.EditorTools
             effect.transform.localPosition = Vector3.zero;
             effect.transform.localRotation = Quaternion.identity;
             effect.transform.localScale = effect.transform.localScale * recipe.Scale;
+            foreach (Transform layer in effect.GetComponentsInChildren<Transform>(true)) {
+                if (layer != null && layer != effect.transform && Array.IndexOf(recipe.Drop, layer.name) >= 0) { Object.DestroyImmediate(layer.gameObject); }
+            }
             Strip(root);
             return Save(root, out _);
         }

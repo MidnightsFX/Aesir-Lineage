@@ -1,0 +1,670 @@
+{
+  "name": "Fenrir",
+  "id": "fenrir",
+  "publisher": "AssetForge",
+  "created": "2026-11-28T20:02:13Z",
+  "description": "a colossal wolf covered all over in thick shaggy jet-black fur, black from nose to tail with no grey, a broad heavy head with a long muzzle and tall pointed ears, its lips drawn far back in a snarl that bares massive oversized white fangs, the upper fangs long as daggers and reaching past its lower jaw, and rows of big jagged teeth along both jaws; a thick bristling black mane over its neck and shoulders, long lean powerful legs with big black clawed paws, and a long bushy black tail; a heavy rusted iron collar round its neck with a short stub of three thick broken chain links hanging at its throat, and a separate iron shackle round each foreleg with nothing joining them; it stands square on all four straight legs with its head held forward at shoulder height and its tail held out behind it, slightly lowered; its body is twice as long as it is tall at the shoulder",
+  "class": "creature",
+  "style": "valheim",
+  "tags": [
+    "creature",
+    "forge",
+    "ragnarok",
+    "valheim",
+    "wolf",
+    "world boss"
+  ],
+  "height_m": 2.2,
+  "triangles": {
+    "LOD0": 7978,
+    "LOD1": 3978,
+    "LOD2": 1994
+  },
+  "variants": [
+    {
+      "name": "base",
+      "fbx": "Fenrir.fbx",
+      "glb": "Fenrir.glb",
+      "material": "M_Fenrir",
+      "base_color": "Textures/Fenrir_BaseColor.png"
+    }
+  ],
+  "files": {
+    "blend": "Fenrir.blend",
+    "preview": "Fenrir_preview.png",
+    "normal": "Textures/Fenrir_Normal.png"
+  },
+  "material": {
+    "kind": "texture",
+    "name": "M_Fenrir",
+    "normal": "Textures/Fenrir_Normal.png",
+    "filter": "bilinear",
+    "smoothness": 0.15,
+    "metallic": 0.0,
+    "texture_size": 1024,
+    "note": "One material per variant: its own base colour texture and the shared normal map (tangent space, OpenGL +Y)."
+  },
+  "lods": {
+    "LOD0": "full",
+    "LOD1": "about 50%",
+    "LOD2": "about 25%"
+  },
+  "engines": [
+    "unity",
+    "godot",
+    "unreal"
+  ],
+  "rig": {
+    "standard": "quadruped",
+    "armature": "Fenrir",
+    "root": "root",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "chest",
+      "neck_01",
+      "neck_02",
+      "head",
+      "jaw",
+      "ear_l",
+      "ear_r",
+      "scapula_l",
+      "upperarm_l",
+      "forearm_l",
+      "hand_l",
+      "finger_l",
+      "scapula_r",
+      "upperarm_r",
+      "forearm_r",
+      "hand_r",
+      "finger_r",
+      "tail_01",
+      "tail_02",
+      "tail_03",
+      "tail_04",
+      "tail_05",
+      "tail_06",
+      "tail_07",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "toe_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "toe_r"
+    ],
+    "tail": {
+      "joints": [
+        "tail_01",
+        "tail_02",
+        "tail_03",
+        "tail_04",
+        "tail_05",
+        "tail_06",
+        "tail_07"
+      ],
+      "length_m": 1.572,
+      "radius_m": [
+        0.1434,
+        0.1155,
+        0.131,
+        0.1538,
+        0.1549,
+        0.1638,
+        0.0817,
+        0.0
+      ],
+      "club_m": null,
+      "note": "Base to tip, with the mesh's radius at each joint (the base first): what a tail physics component needs, such as Valheim's Tail (m_tailJoints, m_tailRadius)."
+    },
+    "unity": {
+      "animation_type": "Generic",
+      "root_node": "root",
+      "note": "Humanoid can't map this skeleton; import as Generic with 'root' as the root node."
+    }
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": 407,
+      "fps": 30,
+      "seconds": 13.567,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "frames": 36,
+      "fps": 30,
+      "seconds": 1.2,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 0.934,
+      "stride_m": 1.1213
+    },
+    {
+      "name": "Run",
+      "frames": 19,
+      "fps": 30,
+      "seconds": 0.633,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 4.829,
+      "stride_m": 3.0582
+    },
+    {
+      "name": "Bite",
+      "frames": 28,
+      "fps": 30,
+      "seconds": 0.933,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 14
+        }
+      ]
+    },
+    {
+      "name": "BiteLunge",
+      "frames": 46,
+      "fps": 30,
+      "seconds": 1.533,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 26
+        }
+      ]
+    },
+    {
+      "name": "BiteShake",
+      "frames": 67,
+      "fps": 30,
+      "seconds": 2.233,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 19
+        },
+        {
+          "name": "rip",
+          "frame": 52
+        }
+      ]
+    },
+    {
+      "name": "Death",
+      "frames": 36,
+      "fps": 30,
+      "seconds": 1.2,
+      "loop": false,
+      "hold": true,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "land",
+          "frame": 22
+        }
+      ]
+    }
+  ],
+  "licences": [
+    {
+      "id": "birefnet",
+      "name": "BiRefNet (ZhengPeng7), Comfy-Org repackage",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://www.blender.org/about/license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "dinov3",
+      "name": "DINOv3 image encoder (dino_v3_L_naf_fp32, used by TRELLIS.2 and Pixal3D)",
+      "licence": "DINOv3 License",
+      "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "flux-ae",
+      "name": "FLUX.1 [schnell] autoencoder (ae.safetensors, used by Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-angles",
+      "name": "Qwen-Image-Edit-2511 Multiple-Angles LoRA (fal)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-lightning",
+      "name": "Qwen-Image-Edit-2511 Lightning 4-step LoRA (lightx2v)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-edit-2511",
+      "name": "Qwen-Image-Edit 2511 (fp8mixed), Comfy-Org repackage",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-vae",
+      "name": "Qwen-Image VAE",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen2.5-vl-7b",
+      "name": "Qwen2.5-VL-7B text encoder (Qwen-Image-Edit)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3-4B text encoder (Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "trellis2",
+      "name": "TRELLIS.2-4B, Comfy-Org repackage (native ComfyUI nodes)",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "z-image-turbo",
+      "name": "Z-Image Turbo",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+      "checked": "2026-11-19"
+    }
+  ],
+  "usable_in": {
+    "noncommercial": "yes",
+    "commercial": "yes",
+    "mods": "yes",
+    "packs": "yes",
+    "summary": "Usable in: noncommercial, commercial, mods, packs. Made with AI models; raw AI output may not be protected by copyright."
+  },
+  "ai": {
+    "level": "generated",
+    "concept": "AI-generated image (Z-Image Turbo), edited with Qwen-Image-Edit where recorded",
+    "mesh": "AI-generated from the concept (TRELLIS.2), then reduced in Blender by script",
+    "texture": "baked in Blender from the AI-generated mesh's colours (TRELLIS.2), matched to the concept's colours and painted over (crevices, worn edges) by script",
+    "rig": "template skeleton fitted to the mesh by script, weights by Blender's heat solver",
+    "animation": "procedural: the forge's parametric generators, baked in Blender; no AI motion model",
+    "disclosure": "3D model generated with AI (TRELLIS.2 from a Z-Image Turbo concept), reduced and painted by AssetForge scripts in Blender, rigged and animated by script, with human review at each stage."
+  },
+  "realistic_depiction": false,
+  "human_work": [
+    {
+      "at": "2026-11-26T04:58:14Z",
+      "stage": "01_concept",
+      "version": "v001",
+      "decision": "revise",
+      "pick": null,
+      "notes": "User: Fenrir should be primarily a black wolf, with massive fangs and teeth. These read grey and their teeth are ordinary; rerunning with a jet-black, snarling prompt.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T04:58:56Z",
+      "stage": "01_concept",
+      "version": "v002",
+      "decision": "revise",
+      "pick": "C",
+      "notes": "make the legs and paws the same jet black as the body, with no grey or brown on them, and make the fangs half again as long and thicker, curved white daggers; keep the pose, the collar, the shackles and everything else as it is",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T04:59:16Z",
+      "stage": "01_concept",
+      "version": "v003",
+      "decision": "revise",
+      "pick": "A",
+      "notes": "make the two long upper fangs a third shorter and thicker, so they end just past the lower jaw like a huge wolf's, with the rows of big teeth still showing, and give the legs the same shaggy black fur as the body; keep the jet-black colour, the pose, the collar, the shackles and everything else as it is",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T04:59:31Z",
+      "stage": "01_concept",
+      "version": "v004",
+      "decision": "revise",
+      "pick": "A",
+      "notes": "remove the chain that joins the two foreleg shackles, so each foreleg has its own shackle with nothing between the legs; keep everything else exactly as it is",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:01:09Z",
+      "stage": "01_concept",
+      "version": "v005",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:03:04Z",
+      "stage": "01_concept",
+      "version": "v006",
+      "decision": "pick",
+      "pick": "A",
+      "notes": "",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:03:57Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "Silhouette matches the concept: open jaws with fangs, collar with chain stub, a shackle on each foreleg, bushy tail.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:04:03Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v001",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:04:11Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "LOD0 7974 tris keeps the fangs, collar chain and shackles; LODs overlap 0.96/0.94.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:04:31Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v001",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:06:17Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "revise",
+      "pick": null,
+      "notes": "User: four front teeth fused together in the mesh. Redo from the concept with slightly smaller front teeth so the upper and lower teeth don't touch.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:06:56Z",
+      "stage": "01_concept",
+      "version": "v005",
+      "decision": "revise",
+      "pick": "A",
+      "notes": "make the small front teeth between the fangs slightly smaller, and the fangs very slightly shorter, so that no upper tooth touches a lower tooth: leave a clear dark gap of open mouth between the upper and lower rows of teeth all the way along; keep the jet-black fur, the massive fangs, the pose, the collar, the shackles and everything else as it is",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:12:27Z",
+      "stage": "01_concept",
+      "version": "v007",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:13:47Z",
+      "stage": "01_concept",
+      "version": "v008",
+      "decision": "pick",
+      "pick": "A",
+      "notes": "",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:14:01Z",
+      "stage": "02_model",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v002",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:14:24Z",
+      "stage": "02_model",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "Mouth close-up: upper fangs and lower teeth are separate with a clear gap (v001 fused four front teeth into one slab). Collar chain, shackles and tail came through.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:14:28Z",
+      "stage": "03_gameready",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:14:29Z",
+      "stage": "02_model",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v003",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:14:44Z",
+      "stage": "03_gameready",
+      "version": "v003",
+      "decision": "revise",
+      "pick": null,
+      "notes": "Duplicate run of model v002; v002 (approved by the user) is the one used.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:15:03Z",
+      "stage": "03_gameready",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v002",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:18:00Z",
+      "stage": "04_paint",
+      "version": "v002",
+      "decision": "pick",
+      "pick": "B",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:19:08Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "Test poses deform cleanly: crouch, bite, stride and tail without tearing; collar chain follows the neck.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:19:19Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v001",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T05:45:11Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v002",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T05:47:02Z",
+      "stage": "06_anim",
+      "version": "v001",
+      "decision": "revise",
+      "pick": null,
+      "notes": "User: the Run's hind legs barely step and will slide in game. Superseded by v002, made with the quadruped gallop fix.",
+      "by": "agent:ClaudeFenrirsession"
+    },
+    {
+      "at": "2026-11-26T06:05:04Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v003",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T06:05:52Z",
+      "stage": "06_anim",
+      "version": "v002",
+      "decision": "revise",
+      "pick": null,
+      "notes": "Superseded by v003: the hind paws rocked with the leg (heel down reaching forward, toes up in swing); in v003 they lie flat while planted and hang toes-down in swing.",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T06:27:48Z",
+      "stage": "06_anim",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T06:27:58Z",
+      "stage": "04_paint",
+      "version": "v002",
+      "decision": "pick",
+      "pick": "base",
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Fenrir",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T06:27:58Z",
+      "stage": "06_anim",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Fenrir",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-28T19:31:19Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v004",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-28T20:02:02Z",
+      "stage": "06_anim",
+      "version": "v004",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    }
+  ],
+  "brief": {
+    "name": "Fenrir",
+    "prompt": "a colossal wolf covered all over in thick shaggy jet-black fur, black from nose to tail with no grey, a broad heavy head with a long muzzle and tall pointed ears, its lips drawn far back in a snarl that bares massive oversized white fangs, the upper fangs long as daggers and reaching past its lower jaw, and rows of big jagged teeth along both jaws; a thick bristling black mane over its neck and shoulders, long lean powerful legs with big black clawed paws, and a long bushy black tail; a heavy rusted iron collar round its neck with a short stub of three thick broken chain links hanging at its throat, and a separate iron shackle round each foreleg with nothing joining them; it stands square on all four straight legs with its head held forward at shoulder height and its tail held out behind it, slightly lowered; its body is twice as long as it is tall at the shoulder",
+    "class": "creature",
+    "style": "valheim",
+    "height_m": 2.2,
+    "budget_triangles": 8000,
+    "profile": "commercial",
+    "project": "C:\\Users\\carls\\Documents\\projects\\Valheim_Stuff\\AesirLineage\\AesirLineageUnity",
+    "project_name": "AesirLineageUnity",
+    "engine": "unity",
+    "engine_version": "6000.0.75f1",
+    "render_pipeline": "builtin",
+    "signoff": {
+      "concept": "user",
+      "model": "agent",
+      "gameready": "agent",
+      "paint": "user",
+      "rig": "agent",
+      "animate": "user",
+      "package": "user"
+    },
+    "profile_source": "detected",
+    "requested_by": "agent:ClaudeFenrirsession",
+    "tags": [
+      "creature",
+      "wolf",
+      "forge",
+      "ragnarok",
+      "world boss",
+      "valheim"
+    ],
+    "gdres_request": null
+  },
+  "forge": {
+    "workspace": "/projects/AssetForge/work/fenrir",
+    "stages": {
+      "01_concept": "v008",
+      "02_model": "v002",
+      "03_gameready": "v003",
+      "04_paint": "v002",
+      "05_rig": "v002",
+      "06_anim": "v004",
+      "07_package": "v001"
+    },
+    "paint_version": "v002"
+  }
+}

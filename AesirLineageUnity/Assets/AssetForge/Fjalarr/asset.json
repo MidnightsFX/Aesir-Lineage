@@ -1,0 +1,464 @@
+{
+  "name": "Fjalarr",
+  "id": "fjalarr",
+  "publisher": "AssetForge",
+  "created": "2026-11-26T06:27:28Z",
+  "description": "Fjalarr, the rooster that crows from the gallows-wood to wake the giants at Ragnarök: a huge, gaunt and sinister rooster with ragged plumage of dried-blood red fading to soot black, a tattered black-red comb and wattles, glowing ember-orange eyes, a cruel hooked black beak, long ragged black sickle tail feathers, and bony dark-grey legs with long iron-black spurs and talons, standing hunched on the ground with its wings spread wide, each wing as long as its body.",
+  "class": "bird",
+  "style": "valheim",
+  "tags": [
+    "aesir lineage",
+    "bird",
+    "forge",
+    "ragnarok",
+    "rooster",
+    "world boss"
+  ],
+  "height_m": 2.5,
+  "triangles": {
+    "LOD0": 7990,
+    "LOD1": 3985,
+    "LOD2": 1994
+  },
+  "variants": [
+    {
+      "name": "base",
+      "fbx": "Fjalarr.fbx",
+      "glb": "Fjalarr.glb",
+      "material": "M_Fjalarr",
+      "base_color": "Textures/Fjalarr_BaseColor.png"
+    }
+  ],
+  "files": {
+    "blend": "Fjalarr.blend",
+    "preview": "Fjalarr_preview.png",
+    "normal": "Textures/Fjalarr_Normal.png"
+  },
+  "material": {
+    "kind": "texture",
+    "name": "M_Fjalarr",
+    "normal": "Textures/Fjalarr_Normal.png",
+    "filter": "bilinear",
+    "smoothness": 0.15,
+    "metallic": 0.0,
+    "texture_size": 1024,
+    "note": "One material per variant: its own base colour texture and the shared normal map (tangent space, OpenGL +Y)."
+  },
+  "lods": {
+    "LOD0": "full",
+    "LOD1": "about 50%",
+    "LOD2": "about 25%"
+  },
+  "engines": [
+    "unity",
+    "godot",
+    "unreal"
+  ],
+  "rig": {
+    "standard": "flyer",
+    "armature": "Fjalarr",
+    "root": "root",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "chest",
+      "neck_01",
+      "neck_02",
+      "neck_03",
+      "head",
+      "jaw",
+      "wing_l_01",
+      "wing_l_02",
+      "wing_l_03",
+      "wing_l_04",
+      "wing_r_01",
+      "wing_r_02",
+      "wing_r_03",
+      "wing_r_04",
+      "tail_01",
+      "tail_02",
+      "tail_03",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "toe_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "toe_r"
+    ],
+    "unity": {
+      "animation_type": "Generic",
+      "root_node": "root",
+      "note": "Humanoid can't map this skeleton; import as Generic with 'root' as the root node."
+    }
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": 90,
+      "fps": 30,
+      "seconds": 3.0,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "frames": 28,
+      "fps": 30,
+      "seconds": 0.933,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 1.362,
+      "stride_m": 1.2713
+    },
+    {
+      "name": "Fly",
+      "frames": 14,
+      "fps": 30,
+      "seconds": 0.467,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Attack",
+      "frames": 20,
+      "fps": 30,
+      "seconds": 0.667,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 11
+        }
+      ]
+    },
+    {
+      "name": "Death",
+      "frames": 40,
+      "fps": 30,
+      "seconds": 1.333,
+      "loop": false,
+      "hold": true,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "land",
+          "frame": 24
+        }
+      ]
+    }
+  ],
+  "licences": [
+    {
+      "id": "birefnet",
+      "name": "BiRefNet (ZhengPeng7), Comfy-Org repackage",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://www.blender.org/about/license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "dinov3",
+      "name": "DINOv3 image encoder (dino_v3_L_naf_fp32, used by TRELLIS.2 and Pixal3D)",
+      "licence": "DINOv3 License",
+      "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "flux-ae",
+      "name": "FLUX.1 [schnell] autoencoder (ae.safetensors, used by Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-angles",
+      "name": "Qwen-Image-Edit-2511 Multiple-Angles LoRA (fal)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-lightning",
+      "name": "Qwen-Image-Edit-2511 Lightning 4-step LoRA (lightx2v)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-edit-2511",
+      "name": "Qwen-Image-Edit 2511 (fp8mixed), Comfy-Org repackage",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-vae",
+      "name": "Qwen-Image VAE",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen2.5-vl-7b",
+      "name": "Qwen2.5-VL-7B text encoder (Qwen-Image-Edit)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3-4B text encoder (Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "trellis2",
+      "name": "TRELLIS.2-4B, Comfy-Org repackage (native ComfyUI nodes)",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "z-image-turbo",
+      "name": "Z-Image Turbo",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+      "checked": "2026-11-19"
+    }
+  ],
+  "usable_in": {
+    "noncommercial": "yes",
+    "commercial": "yes",
+    "mods": "yes",
+    "packs": "yes",
+    "summary": "Usable in: noncommercial, commercial, mods, packs. Made with AI models; raw AI output may not be protected by copyright."
+  },
+  "ai": {
+    "level": "generated",
+    "concept": "AI-generated image (Z-Image Turbo), edited with Qwen-Image-Edit where recorded",
+    "mesh": "AI-generated from the concept (TRELLIS.2), then reduced in Blender by script",
+    "texture": "baked in Blender from the AI-generated mesh's colours (TRELLIS.2), matched to the concept's colours and painted over (crevices, worn edges) by script",
+    "rig": "template skeleton fitted to the mesh by script, weights by Blender's heat solver",
+    "animation": "procedural: the forge's parametric generators, baked in Blender; no AI motion model",
+    "disclosure": "3D model generated with AI (TRELLIS.2 from a Z-Image Turbo concept), reduced and painted by AssetForge scripts in Blender, rigged and animated by script, with human review at each stage."
+  },
+  "realistic_depiction": false,
+  "human_work": [
+    {
+      "at": "2026-11-26T05:07:14Z",
+      "stage": "01_concept",
+      "version": "v002",
+      "decision": "revise",
+      "pick": "D",
+      "notes": "make it gaunt and menacing, a rooster of the gallows-wood: torn, ragged feathers with bare patches of dark leathery skin on its neck and breast, a hunched, lowered neck, glowing ember-orange eyes, a black hooked beak, a ragged blackened comb, and longer iron-black spurs and talons; keep the black and blood-red colours, the spread wings, the tail and the pose",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:12:58Z",
+      "stage": "01_concept",
+      "version": "v003",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:16:06Z",
+      "stage": "01_concept",
+      "version": "v004",
+      "decision": "pick",
+      "pick": "A",
+      "notes": "",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:16:33Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:16:59Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:17:40Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "pick",
+      "pick": "C",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:20:06Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "folded and spread wings lie and open cleanly; peck, stride and tail poses hold",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:20:10Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:29:05Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v002",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:29:17Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v003",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T05:46:42Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v004",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T05:47:03Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v005",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T06:10:08Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v006",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T06:10:17Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v007",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T06:22:25Z",
+      "stage": "05_rig",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v008",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T06:22:33Z",
+      "stage": "05_rig",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v009",
+      "by": "agent:Claudebird-rigfix"
+    },
+    {
+      "at": "2026-11-26T06:27:22Z",
+      "stage": "06_anim",
+      "version": "v009",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    }
+  ],
+  "brief": {
+    "name": "Fjalarr",
+    "prompt": "Fjalarr, the rooster that crows from the gallows-wood to wake the giants at Ragnarök: a huge, gaunt and sinister rooster with ragged plumage of dried-blood red fading to soot black, a tattered black-red comb and wattles, glowing ember-orange eyes, a cruel hooked black beak, long ragged black sickle tail feathers, and bony dark-grey legs with long iron-black spurs and talons, standing hunched on the ground with its wings spread wide, each wing as long as its body.",
+    "class": "bird",
+    "style": "valheim",
+    "height_m": 2.5,
+    "budget_triangles": 8000,
+    "profile": "commercial",
+    "project": "C:\\Users\\carls\\Documents\\projects\\Valheim_Stuff\\AesirLineage\\AesirLineageUnity",
+    "project_name": "AesirLineageUnity",
+    "engine": "unity",
+    "engine_version": "6000.0.75f1",
+    "render_pipeline": "builtin",
+    "signoff": {
+      "concept": "user",
+      "model": "agent",
+      "gameready": "agent",
+      "paint": "user",
+      "rig": "agent",
+      "animate": "user",
+      "package": "user"
+    },
+    "profile_source": "detected",
+    "requested_by": "agent:Claude",
+    "tags": [
+      "ragnarok",
+      "world boss",
+      "aesir lineage",
+      "rooster"
+    ],
+    "gdres_request": null
+  },
+  "forge": {
+    "workspace": "C:\\Users\\carls\\Documents\\projects\\AssetForge\\work\\fjalarr",
+    "stages": {
+      "01_concept": "v004",
+      "02_model": "v001",
+      "03_gameready": "v001",
+      "04_paint": "v001",
+      "05_rig": "v003",
+      "06_anim": "v009"
+    },
+    "paint_version": "v001"
+  }
+}

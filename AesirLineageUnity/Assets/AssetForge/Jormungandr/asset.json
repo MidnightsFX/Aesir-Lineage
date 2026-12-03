@@ -1,0 +1,595 @@
+{
+  "name": "Jormungandr",
+  "id": "jormungandr",
+  "publisher": "AssetForge",
+  "created": "2026-11-26T03:59:40Z",
+  "description": "Jörmungandr, the colossal Midgard Serpent: a massive, thick-bodied serpent with dark slate-green scales fading to a pale frost-white belly, frost rimed along its back, a ridge of short jagged dorsal spines running from behind its head to its tail, and a broad, flat, wedge-shaped head as wide as the body with two curved horns sweeping back and long pale fangs; the body stays as thick as the head is wide for most of its length, about twenty head-lengths in all, then tapers over its last third to a thin pointed tail.",
+  "class": "serpent",
+  "style": "valheim",
+  "tags": [
+    "aesir lineage",
+    "forge",
+    "midgard serpent",
+    "ragnarok",
+    "serpent",
+    "world boss"
+  ],
+  "height_m": null,
+  "length_m": 12.0,
+  "triangles": {
+    "LOD0": 7970,
+    "LOD1": 3966,
+    "LOD2": 1986
+  },
+  "variants": [
+    {
+      "name": "base",
+      "fbx": "Jormungandr.fbx",
+      "glb": "Jormungandr.glb",
+      "material": "M_Jormungandr",
+      "base_color": "Textures/Jormungandr_BaseColor.png"
+    }
+  ],
+  "files": {
+    "blend": "Jormungandr.blend",
+    "preview": "Jormungandr_preview.png",
+    "normal": "Textures/Jormungandr_Normal.png"
+  },
+  "material": {
+    "kind": "texture",
+    "name": "M_Jormungandr",
+    "normal": "Textures/Jormungandr_Normal.png",
+    "filter": "bilinear",
+    "smoothness": 0.15,
+    "metallic": 0.0,
+    "texture_size": 1024,
+    "note": "One material per variant: its own base colour texture and the shared normal map (tangent space, OpenGL +Y)."
+  },
+  "lods": {
+    "LOD0": "full",
+    "LOD1": "about 50%",
+    "LOD2": "about 25%"
+  },
+  "engines": [
+    "unity",
+    "godot",
+    "unreal"
+  ],
+  "rig": {
+    "standard": "serpent",
+    "armature": "Jormungandr",
+    "root": "root",
+    "bones": [
+      "root",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "spine_04",
+      "spine_05",
+      "spine_06",
+      "spine_07",
+      "spine_08",
+      "spine_09",
+      "spine_10",
+      "spine_11",
+      "spine_12",
+      "spine_13",
+      "spine_14",
+      "spine_15",
+      "spine_16",
+      "spine_17",
+      "spine_18",
+      "spine_19",
+      "spine_20",
+      "spine_21",
+      "spine_22",
+      "spine_23",
+      "spine_24",
+      "spine_25",
+      "spine_26",
+      "spine_27",
+      "spine_28",
+      "spine_29",
+      "spine_30",
+      "spine_31",
+      "spine_32",
+      "spine_33",
+      "spine_34",
+      "spine_35",
+      "spine_36",
+      "head",
+      "jaw"
+    ],
+    "unity": {
+      "animation_type": "Generic",
+      "root_node": "root",
+      "note": "Humanoid can't map this skeleton; import as Generic with 'root' as the root node."
+    }
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": 90,
+      "fps": 30,
+      "seconds": 3.0,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Slither",
+      "frames": 59,
+      "fps": 30,
+      "seconds": 1.967,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 3.087,
+      "stride_m": 6.0712
+    },
+    {
+      "name": "Lunge",
+      "frames": 24,
+      "fps": 30,
+      "seconds": 0.8,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 13
+        }
+      ]
+    },
+    {
+      "name": "Coil",
+      "frames": 176,
+      "fps": 30,
+      "seconds": 5.867,
+      "loop": false,
+      "hold": true,
+      "root_motion": true,
+      "events": [],
+      "travel_m": {
+        "forward": 5.306,
+        "right": 0.863
+      }
+    },
+    {
+      "name": "Coiled",
+      "frames": 90,
+      "fps": 30,
+      "seconds": 3.0,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Uncoil",
+      "frames": 264,
+      "fps": 30,
+      "seconds": 8.8,
+      "loop": false,
+      "hold": false,
+      "root_motion": true,
+      "events": [],
+      "travel_m": {
+        "forward": 6.715,
+        "right": -4.492
+      }
+    },
+    {
+      "name": "Constrict",
+      "frames": 527,
+      "fps": 30,
+      "seconds": 17.567,
+      "loop": false,
+      "hold": false,
+      "root_motion": true,
+      "events": [
+        {
+          "name": "grab",
+          "frame": 184
+        },
+        {
+          "name": "hit",
+          "frame": 237
+        }
+      ],
+      "travel_m": {
+        "forward": 12.032,
+        "right": -4.922
+      },
+      "target_m": {
+        "forward": 2.611,
+        "right": -1.061,
+        "radius": 0.525,
+        "height": 1.542
+      }
+    },
+    {
+      "name": "Death",
+      "frames": 45,
+      "fps": 30,
+      "seconds": 1.5,
+      "loop": false,
+      "hold": true,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "land",
+          "frame": 27
+        }
+      ]
+    }
+  ],
+  "licences": [
+    {
+      "id": "birefnet",
+      "name": "BiRefNet (ZhengPeng7), Comfy-Org repackage",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://www.blender.org/about/license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "dinov3",
+      "name": "DINOv3 image encoder (dino_v3_L_naf_fp32, used by TRELLIS.2 and Pixal3D)",
+      "licence": "DINOv3 License",
+      "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "flux-ae",
+      "name": "FLUX.1 [schnell] autoencoder (ae.safetensors, used by Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-angles",
+      "name": "Qwen-Image-Edit-2511 Multiple-Angles LoRA (fal)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-lightning",
+      "name": "Qwen-Image-Edit-2511 Lightning 4-step LoRA (lightx2v)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-edit-2511",
+      "name": "Qwen-Image-Edit 2511 (fp8mixed), Comfy-Org repackage",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-vae",
+      "name": "Qwen-Image VAE",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen2.5-vl-7b",
+      "name": "Qwen2.5-VL-7B text encoder (Qwen-Image-Edit)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3-4B text encoder (Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "trellis2",
+      "name": "TRELLIS.2-4B, Comfy-Org repackage (native ComfyUI nodes)",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "z-image-turbo",
+      "name": "Z-Image Turbo",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+      "checked": "2026-11-19"
+    }
+  ],
+  "usable_in": {
+    "noncommercial": "yes",
+    "commercial": "yes",
+    "mods": "yes",
+    "packs": "yes",
+    "summary": "Usable in: noncommercial, commercial, mods, packs. Made with AI models; raw AI output may not be protected by copyright."
+  },
+  "ai": {
+    "level": "generated",
+    "concept": "AI-generated image (Z-Image Turbo), edited with Qwen-Image-Edit where recorded",
+    "mesh": "AI-generated from the concept (TRELLIS.2), then reduced in Blender by script",
+    "texture": "baked in Blender from the AI-generated mesh's colours (TRELLIS.2), matched to the concept's colours and painted over (crevices, worn edges) by script",
+    "rig": "template skeleton fitted to the mesh by script, weights by Blender's heat solver",
+    "animation": "procedural: the forge's parametric generators, baked in Blender; no AI motion model",
+    "disclosure": "3D model generated with AI (TRELLIS.2 from a Z-Image Turbo concept), reduced and painted by AssetForge scripts in Blender, rigged and animated by script, with human review at each stage."
+  },
+  "realistic_depiction": false,
+  "human_work": [
+    {
+      "at": "2026-11-26T02:37:11Z",
+      "stage": "01_concept",
+      "version": "v001",
+      "decision": "revise",
+      "pick": "B",
+      "notes": "make the body half again as thick all along its length, rime its back and dorsal spines with pale blue-white frost, and make its belly frost-white; keep the head, horns, fangs, pose and S-shape as they are",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:38:06Z",
+      "stage": "01_concept",
+      "version": "v001",
+      "decision": "approve",
+      "pick": "B",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T02:38:52Z",
+      "stage": "01_concept",
+      "version": "v003",
+      "decision": "pick",
+      "pick": "B",
+      "notes": "",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:39:03Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:39:40Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:48:44Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "pick",
+      "pick": "C",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T02:49:56Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "wave and coil stay round, no pinching; raised and strike poses clean",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:50:14Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:53:58Z",
+      "stage": "01_concept",
+      "version": "v001",
+      "decision": "revise",
+      "pick": "B",
+      "notes": "uncurl the tail so the whole body lies stretched out in one long, gentle S from head to tail, the tail running out straight behind with no loop or curl; keep the head, horns, fangs, spines, colours and scales exactly as they are",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:54:25Z",
+      "stage": "01_concept",
+      "version": "v001",
+      "decision": "revise",
+      "pick": "B",
+      "notes": "re-pose the serpent so it lies stretched out nearly straight, like a snake slithering in a line: the head stays at the bottom right, and the body runs diagonally up to the top-left corner in a long, shallow wave with two gentle bends, the thin tail tip ending in the top-left corner pointing away from the head; the body never turns back on itself; keep the head, horns, fangs, spines, colours and scales exactly as they are",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:56:42Z",
+      "stage": "01_concept",
+      "version": "v005",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T02:57:19Z",
+      "stage": "01_concept",
+      "version": "v005",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T02:57:57Z",
+      "stage": "01_concept",
+      "version": "v007",
+      "decision": "pick",
+      "pick": "A",
+      "notes": "",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:58:09Z",
+      "stage": "02_model",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v002",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T02:58:36Z",
+      "stage": "03_gameready",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v002",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:07:40Z",
+      "stage": "04_paint",
+      "version": "v002",
+      "decision": "pick",
+      "pick": "C",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T03:07:59Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "stretched rest pose fitted; wave, coil, raised and strike hold their shape",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:08:18Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v002",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:08:57Z",
+      "stage": "05_rig",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "28 spine bones, so the chain follows the tail tip's hook instead of flipping across it (Coil and Constrict flagged jumps on v002)",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:09:18Z",
+      "stage": "05_rig",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v003",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:09:30Z",
+      "stage": "05_rig",
+      "version": "v004",
+      "decision": "approve",
+      "pick": null,
+      "notes": "36 spine bones; v003 (28) still flicked the tail tip in Coil",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:09:53Z",
+      "stage": "05_rig",
+      "version": "v004",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v004",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-26T03:51:53Z",
+      "stage": "05_rig",
+      "version": "v004",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v005",
+      "by": "agent:claude-serpent-slither-fix"
+    },
+    {
+      "at": "2026-11-26T03:59:22Z",
+      "stage": "06_anim",
+      "version": "v005",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    }
+  ],
+  "brief": {
+    "name": "Jormungandr",
+    "prompt": "Jörmungandr, the colossal Midgard Serpent: a massive, thick-bodied serpent with dark slate-green scales fading to a pale frost-white belly, frost rimed along its back, a ridge of short jagged dorsal spines running from behind its head to its tail, and a broad, flat, wedge-shaped head as wide as the body with two curved horns sweeping back and long pale fangs; the body stays as thick as the head is wide for most of its length, about twenty head-lengths in all, then tapers over its last third to a thin pointed tail.",
+    "class": "serpent",
+    "style": "valheim",
+    "length_m": 12.0,
+    "budget_triangles": 8000,
+    "profile": "commercial",
+    "project": "C:\\Users\\carls\\Documents\\projects\\Valheim_Stuff\\AesirLineage\\AesirLineageUnity",
+    "project_name": "AesirLineageUnity",
+    "engine": "unity",
+    "engine_version": "6000.0.75f1",
+    "render_pipeline": "builtin",
+    "signoff": {
+      "concept": "user",
+      "model": "agent",
+      "gameready": "agent",
+      "paint": "user",
+      "rig": "agent",
+      "animate": "user",
+      "package": "user"
+    },
+    "profile_source": "detected",
+    "requested_by": "agent:Claude",
+    "tags": [
+      "ragnarok",
+      "world boss",
+      "aesir lineage",
+      "midgard serpent"
+    ],
+    "gdres_request": null
+  },
+  "forge": {
+    "workspace": "C:\\Users\\carls\\Documents\\projects\\AssetForge\\work\\jormungandr",
+    "stages": {
+      "01_concept": "v007",
+      "02_model": "v002",
+      "03_gameready": "v002",
+      "04_paint": "v002",
+      "05_rig": "v004",
+      "06_anim": "v005"
+    },
+    "paint_version": "v002"
+  }
+}

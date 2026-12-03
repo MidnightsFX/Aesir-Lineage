@@ -1,0 +1,580 @@
+{
+  "name": "Nidhogg",
+  "id": "nidhogg",
+  "publisher": "AssetForge",
+  "created": "2026-11-26T06:28:22Z",
+  "description": "a heavy, low-slung, wingless four-legged dragon armoured in bone: a big horned dragon skull for a head with a gaping jaw of jagged fangs, a thick arched neck covered in vertebra plates, broad cracked bone plates and rib-like bone bands over a shrivelled charred-black hide, a ridge of tall bone spikes down its spine, short thick legs splayed like a crocodile's with big hooked claws on the front feet, and a long heavy tail of vertebrae ending in a club of bone spikes; the bones are ash-grey and smoke-stained, its belly hangs close to the ground, its body is three times as long as it is tall, and its tail is as long as its body",
+  "class": "creature",
+  "style": "valheim",
+  "tags": [
+    "creature",
+    "dragon",
+    "forge",
+    "ragnarok",
+    "undead",
+    "valheim",
+    "world boss"
+  ],
+  "height_m": 3.0,
+  "triangles": {
+    "LOD0": 7990,
+    "LOD1": 3992,
+    "LOD2": 1996
+  },
+  "variants": [
+    {
+      "name": "base",
+      "fbx": "Nidhogg.fbx",
+      "glb": "Nidhogg.glb",
+      "material": "M_Nidhogg",
+      "base_color": "Textures/Nidhogg_BaseColor.png"
+    }
+  ],
+  "files": {
+    "blend": "Nidhogg.blend",
+    "preview": "Nidhogg_preview.png",
+    "normal": "Textures/Nidhogg_Normal.png"
+  },
+  "material": {
+    "kind": "texture",
+    "name": "M_Nidhogg",
+    "normal": "Textures/Nidhogg_Normal.png",
+    "filter": "bilinear",
+    "smoothness": 0.15,
+    "metallic": 0.0,
+    "texture_size": 1024,
+    "note": "One material per variant: its own base colour texture and the shared normal map (tangent space, OpenGL +Y)."
+  },
+  "lods": {
+    "LOD0": "full",
+    "LOD1": "about 50%",
+    "LOD2": "about 25%"
+  },
+  "engines": [
+    "unity",
+    "godot",
+    "unreal"
+  ],
+  "rig": {
+    "standard": "quadruped",
+    "armature": "Nidhogg",
+    "root": "root",
+    "bones": [
+      "root",
+      "pelvis",
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "chest",
+      "neck_01",
+      "neck_02",
+      "head",
+      "jaw",
+      "scapula_l",
+      "upperarm_l",
+      "forearm_l",
+      "hand_l",
+      "finger_l",
+      "scapula_r",
+      "upperarm_r",
+      "forearm_r",
+      "hand_r",
+      "finger_r",
+      "tail_01",
+      "tail_02",
+      "tail_03",
+      "tail_04",
+      "tail_05",
+      "tail_06",
+      "tail_07",
+      "tail_08",
+      "tail_09",
+      "tail_10",
+      "tail_11",
+      "thigh_l",
+      "calf_l",
+      "foot_l",
+      "toe_l",
+      "thigh_r",
+      "calf_r",
+      "foot_r",
+      "toe_r"
+    ],
+    "tail": {
+      "joints": [
+        "tail_01",
+        "tail_02",
+        "tail_03",
+        "tail_04",
+        "tail_05",
+        "tail_06",
+        "tail_07",
+        "tail_08",
+        "tail_09",
+        "tail_10",
+        "tail_11"
+      ],
+      "length_m": 4.0486,
+      "radius_m": [
+        0.1235,
+        0.0925,
+        0.0948,
+        0.097,
+        0.0693,
+        0.0654,
+        0.0521,
+        0.0609,
+        0.0531,
+        0.0488,
+        0.0403,
+        0.0
+      ],
+      "club_m": null,
+      "note": "Base to tip, with the mesh's radius at each joint (the base first): what a tail physics component needs, such as Valheim's Tail (m_tailJoints, m_tailRadius)."
+    },
+    "unity": {
+      "animation_type": "Generic",
+      "root_node": "root",
+      "note": "Humanoid can't map this skeleton; import as Generic with 'root' as the root node."
+    }
+  },
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": 372,
+      "fps": 30,
+      "seconds": 12.4,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "frames": 40,
+      "fps": 30,
+      "seconds": 1.333,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 1.35,
+      "stride_m": 1.8003
+    },
+    {
+      "name": "Run",
+      "frames": 18,
+      "fps": 30,
+      "seconds": 0.6,
+      "loop": true,
+      "hold": false,
+      "root_motion": false,
+      "events": [],
+      "speed_mps": 6.001,
+      "stride_m": 3.6006
+    },
+    {
+      "name": "Bite",
+      "frames": 15,
+      "fps": 30,
+      "seconds": 0.5,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 9
+        }
+      ]
+    },
+    {
+      "name": "TailSwipe",
+      "frames": 30,
+      "fps": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "hold": false,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "hit",
+          "frame": 16
+        }
+      ]
+    },
+    {
+      "name": "Death",
+      "frames": 36,
+      "fps": 30,
+      "seconds": 1.2,
+      "loop": false,
+      "hold": true,
+      "root_motion": false,
+      "events": [
+        {
+          "name": "land",
+          "frame": 22
+        }
+      ]
+    }
+  ],
+  "licences": [
+    {
+      "id": "birefnet",
+      "name": "BiRefNet (ZhengPeng7), Comfy-Org repackage",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/BiRefNet",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "licence": "GPL-2.0-or-later",
+      "url": "https://www.blender.org/about/license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "dinov3",
+      "name": "DINOv3 image encoder (dino_v3_L_naf_fp32, used by TRELLIS.2 and Pixal3D)",
+      "licence": "DINOv3 License",
+      "url": "https://ai.meta.com/resources/models-and-libraries/dinov3-license/",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "flux-ae",
+      "name": "FLUX.1 [schnell] autoencoder (ae.safetensors, used by Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-angles",
+      "name": "Qwen-Image-Edit-2511 Multiple-Angles LoRA (fal)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-edit-lightning",
+      "name": "Qwen-Image-Edit-2511 Lightning 4-step LoRA (lightx2v)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-edit-2511",
+      "name": "Qwen-Image-Edit 2511 (fp8mixed), Comfy-Org repackage",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen-image-vae",
+      "name": "Qwen-Image VAE",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen2.5-vl-7b",
+      "name": "Qwen2.5-VL-7B text encoder (Qwen-Image-Edit)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "qwen3-4b",
+      "name": "Qwen3-4B text encoder (Z-Image Turbo)",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "trellis2",
+      "name": "TRELLIS.2-4B, Comfy-Org repackage (native ComfyUI nodes)",
+      "licence": "MIT",
+      "url": "https://huggingface.co/Comfy-Org/TRELLIS.2",
+      "checked": "2026-11-19"
+    },
+    {
+      "id": "z-image-turbo",
+      "name": "Z-Image Turbo",
+      "licence": "Apache-2.0",
+      "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+      "checked": "2026-11-19"
+    }
+  ],
+  "usable_in": {
+    "noncommercial": "yes",
+    "commercial": "yes",
+    "mods": "yes",
+    "packs": "yes",
+    "summary": "Usable in: noncommercial, commercial, mods, packs. Made with AI models; raw AI output may not be protected by copyright."
+  },
+  "ai": {
+    "level": "generated",
+    "concept": "AI-generated image (Z-Image Turbo), edited with Qwen-Image-Edit where recorded",
+    "mesh": "AI-generated from the concept (TRELLIS.2), then reduced in Blender by script",
+    "texture": "baked in Blender from the AI-generated mesh's colours (TRELLIS.2), matched to the concept's colours and painted over (crevices, worn edges) by script",
+    "rig": "template skeleton fitted to the mesh by script, weights by Blender's heat solver",
+    "animation": "procedural: the forge's parametric generators, baked in Blender; no AI motion model",
+    "disclosure": "3D model generated with AI (TRELLIS.2 from a Z-Image Turbo concept), reduced and painted by AssetForge scripts in Blender, rigged and animated by script, with human review at each stage."
+  },
+  "realistic_depiction": false,
+  "human_work": [
+    {
+      "at": "2026-11-25T03:00:54Z",
+      "stage": "01_concept",
+      "version": "v002",
+      "decision": "revise",
+      "pick": "A",
+      "notes": "make the tail half again as long, sweeping out behind it, and bend the legs more so the body sits lower, crouched like a crocodile; keep the head, colours and bone plates as they are",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:01:10Z",
+      "stage": "01_concept",
+      "version": "v002",
+      "decision": "revise",
+      "pick": "A",
+      "notes": "make the tail twice as long, running straight out behind the body low to the ground and tapering to its spiked tip, not raised or curled; keep everything else as it is",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:52:56Z",
+      "stage": "01_concept",
+      "version": "v004",
+      "decision": "approve",
+      "pick": "A",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T03:53:46Z",
+      "stage": "01_concept",
+      "version": "v005",
+      "decision": "pick",
+      "pick": "A",
+      "notes": "",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:54:47Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "Silhouette matches the concept: horned skull, spike ridge, ribcage, four separate legs, long rising tail; no thin parts lost.",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:54:52Z",
+      "stage": "02_model",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 03_gameready v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:55:38Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "LOD0 7990 tris within 8000; LOD1/LOD2 overlap 0.96/0.92; tail spikes and horns kept.",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T03:55:57Z",
+      "stage": "03_gameready",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 04_paint v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T04:07:54Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "pick",
+      "pick": "C",
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T04:09:25Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "Test poses clean, no notes. The tail trace starts low behind the hind feet (tail_01 at y 1.65, z 0.58), so the ~1 m of tail between the rump and there is weighted to the pelvis alone and stays rigid; the five tail bones cover the rising 2.6 m. Likely the leg-parting rule stopping the trace where the tail passes the hind feet.",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T04:34:56Z",
+      "stage": "05_rig",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v001",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T04:41:28Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "pick",
+      "pick": "base",
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Nidhogg",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T04:41:28Z",
+      "stage": "06_anim",
+      "version": "v001",
+      "decision": "approve",
+      "pick": null,
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Nidhogg",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T05:58:11Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v002",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T06:26:04Z",
+      "stage": "06_anim",
+      "version": "v002",
+      "decision": "revise",
+      "pick": null,
+      "notes": "Tailswipe needs to significantly lower the end of the tail, to the point that it actually is at the same height or lower than the creatures legs",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T06:45:17Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v003",
+      "by": "agent:Claude"
+    },
+    {
+      "at": "2026-11-25T07:06:58Z",
+      "stage": "06_anim",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T07:07:21Z",
+      "stage": "04_paint",
+      "version": "v001",
+      "decision": "pick",
+      "pick": "base",
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Nidhogg",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-25T07:07:21Z",
+      "stage": "06_anim",
+      "version": "v003",
+      "decision": "approve",
+      "pick": null,
+      "notes": "published to C:\\Users\\carls\\Documents\\projects\\GameDev Resources\\Custom\\Nidhogg",
+      "by": "user"
+    },
+    {
+      "at": "2026-11-26T05:45:22Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v004",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T06:05:13Z",
+      "stage": "05_rig",
+      "version": "v002",
+      "decision": "approve",
+      "pick": null,
+      "notes": "taken to 06_anim v005",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T06:05:52Z",
+      "stage": "06_anim",
+      "version": "v004",
+      "decision": "revise",
+      "pick": null,
+      "notes": "Superseded by v005: the hind paws rocked with the leg while planted (Walk and Run); in v005 they lie flat while planted and hang toes-down in swing.",
+      "by": "agent:ClaudeQuadrupedRun"
+    },
+    {
+      "at": "2026-11-26T06:28:15Z",
+      "stage": "06_anim",
+      "version": "v005",
+      "decision": "approve",
+      "pick": null,
+      "notes": "",
+      "by": "user"
+    }
+  ],
+  "brief": {
+    "name": "Nidhogg",
+    "prompt": "a heavy, low-slung, wingless four-legged dragon armoured in bone: a big horned dragon skull for a head with a gaping jaw of jagged fangs, a thick arched neck covered in vertebra plates, broad cracked bone plates and rib-like bone bands over a shrivelled charred-black hide, a ridge of tall bone spikes down its spine, short thick legs splayed like a crocodile's with big hooked claws on the front feet, and a long heavy tail of vertebrae ending in a club of bone spikes; the bones are ash-grey and smoke-stained, its belly hangs close to the ground, its body is three times as long as it is tall, and its tail is as long as its body",
+    "class": "creature",
+    "style": "valheim",
+    "height_m": 3.0,
+    "budget_triangles": 8000,
+    "profile": "mod",
+    "project": "C:\\Users\\carls\\Documents\\projects\\Valheim_Stuff\\AesirLineage",
+    "project_name": "AesirLineage",
+    "engine": "valheim",
+    "engine_version": "6000.0.75f1",
+    "render_pipeline": "",
+    "signoff": {
+      "concept": "user",
+      "model": "agent",
+      "gameready": "agent",
+      "paint": "user",
+      "rig": "agent",
+      "animate": "user",
+      "package": "user"
+    },
+    "profile_source": "detected",
+    "requested_by": "agent:Claude",
+    "tags": [
+      "ragnarok",
+      "world boss",
+      "dragon",
+      "undead",
+      "valheim"
+    ],
+    "gdres_request": null
+  },
+  "forge": {
+    "workspace": "C:\\Users\\carls\\Documents\\projects\\AssetForge\\work\\nidhogg",
+    "stages": {
+      "01_concept": "v005",
+      "02_model": "v001",
+      "03_gameready": "v001",
+      "04_paint": "v001",
+      "05_rig": "v002",
+      "06_anim": "v005",
+      "07_package": "v002"
+    },
+    "paint_version": "v001"
+  }
+}

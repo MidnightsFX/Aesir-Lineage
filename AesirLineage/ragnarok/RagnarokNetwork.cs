@@ -5,7 +5,7 @@ namespace AesirLineage.ragnarok {
     // Server -> client traffic for the Ragnarok cycle, on each client's own connection, so a client only takes cycle
     // updates from its server.
     //
-    //   State      the cycle and its ring (on joining, and whenever it changes)
+    //   State      the cycle, its ring and the world boss's area (on joining, and whenever it changes)
     //   Herald     a herald appeared, by biome, for the message
     //   WorldBoss  the world boss rose (by prefab, with its biome) or was slain, for the message
     internal static class RagnarokNetwork {
@@ -13,7 +13,7 @@ namespace AesirLineage.ragnarok {
         private const string HeraldRpc = "AL_RagnarokHerald";
         private const string WorldBossRpc = "AL_RagnarokWorldBoss";
 
-        private const int StateFormat = 3;
+        private const int StateFormat = 4;
 
         [HarmonyPatch(typeof(ZNet), nameof(ZNet.OnNewConnection))]
         private static class ZNet_OnNewConnection_Patch {
@@ -58,6 +58,8 @@ namespace AesirLineage.ragnarok {
             package.Write(snapshot.StartSeconds);
             package.Write(snapshot.EndSeconds);
             package.Write(snapshot.WorldBossPrefab);
+            package.Write(snapshot.WorldBossArea.x);
+            package.Write(snapshot.WorldBossArea.y);
             package.Write(snapshot.RingCenter.x);
             package.Write(snapshot.RingCenter.y);
             package.Write(snapshot.RingRadius);
@@ -71,7 +73,7 @@ namespace AesirLineage.ragnarok {
                 return;
             }
             Ragnarok.Publish(new RagnarokSnapshot(package.ReadBool(), (RagnarokPhase)package.ReadInt(), package.ReadInt(),
-                package.ReadDouble(), package.ReadDouble(), package.ReadString(),
+                package.ReadDouble(), package.ReadDouble(), package.ReadString(), new Vector2(package.ReadSingle(), package.ReadSingle()),
                 new Vector2(package.ReadSingle(), package.ReadSingle()), package.ReadSingle()));
         }
 

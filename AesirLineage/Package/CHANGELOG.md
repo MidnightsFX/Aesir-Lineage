@@ -1,21 +1,36 @@
-**0.1.0**
+**0.8.0**
  ---
  ```
  - Valhalla Eternal is now Aesir Lineage, a new mod that replaces it.
  - Each deity now has a star map: earn that deity's star points and spend them on linked stars instead of raising boons one at a time.
  - Each shrine gives a quest to slay its biome's boss for a star point, then a short daily blessing that helps in that biome, and has a button to reset its deity's star map.
  - Points spent on stars are locked until you reset that deity's star map at one of its shrines.
- - Taking a star plays a mystical chime for its tier, the same for every deity.
+ - Taking a star plays a mystical chime for its tier, the same for every deity, that follows the game's volume settings.
  - Every power in the star map now explains how it works, both before and after you take its star.
  - Enemies finished off by burning or poison after your hit count as your kills, so kill powers trigger for them.
  - Powers that save you from death keep their cooldown when you die.
  - Retort, Arrow Catcher, Keep the Secret and the Inseparable oath now work as described, and star descriptions that misstated a power are corrected.
  - Deities sometimes reward kills of starred enemies, crafting and harvesting with a star point, up to a limit each run.
  - The first kill of each miniboss gives its deity a star point.
- - Adds an optional Ragnarök cycle, moved here from Eternal Hall, that ends with one of three world bosses rising and lasts until it is killed.
+ - Adds an optional Ragnarök cycle, moved here from Eternal Hall, that ends with a world boss rising and lasts until it is killed.
+ - Níðhöggr, a bone dragon that fights on foot with fire, claws, jaws and tail, is one of the world bosses Ragnarök can raise.
+ - Jörmungandr, a giant serpent that bites, spits freezing venom, slams its tail and crushes foes in its coils, is one of the world bosses Ragnarök can raise.
+ - Fenrir, a giant black wolf who snaps, seizes and shakes foes in his jaws, leaps, binds them with his broken fetter, calls his wolves and rages when his last bonds break, is one of the world bosses Ragnarök can raise.
+ - Sæhrímnir, the boar of Valhalla, who gores, charges and gets up again the first time it falls, is one of the world bosses Ragnarök can raise.
+ - Fjalarr, a monstrous rooster that pecks, buffets with its wings, leaps spurs first and crows to stagger everyone near it, is one of the world bosses Ragnarök can raise.
+ - Hræsvelgr now lands soon after it rises and between flights to fight on foot with its bite and claws, so melee fighters can reach it, cries like a giant bat, and has a longer tail.
+ - Móðguðr's feet no longer skate and twitch as she moves.
+ - Níðhöggr's bite now comes down on a player standing in front of it, and Níðhöggr, Jörmungandr and Fenrir attack more often.
+ - Jörmungandr, Fenrir, Níðhöggr and Sæhrímnir can be hit anywhere along their bodies, not just at their middles.
+ - Jörmungandr's body follows the rise and fall of the ground beneath it, and its eyes and Fenrir's glow.
+ - Sæhrímnir no longer jerks from side to side when someone stands at its snout.
+ - Syn's Soul of Power no longer floods everything around it with a blinding golden glare.
+ - Sinmara stands, walks, runs and claws with heavier, freer movements, leaps at you from a few strides away instead of jumping on the spot, and sounds like a stone golem.
+ - A slain world boss of Ragnarök leaves a Soul of Power for its deity, which servers can turn off.
  - Creatures spawn faster as Ragnarök nears, and heralds of Ragnarök roam the world in its last days, each giving its deity a star point when slain.
  - A countdown to Ragnarök is shown on screen, and each player can move it.
  - A ring of Surtr's fire closes in on the world as Ragnarök nears, shown on the map, and the world boss rises inside its last circle.
+ - The map and minimap mark the area the world boss is in once it rises.
  - Creatures hit harder outside the ring, and servers can also have the fire burn players who stay out.
  - A deity you are devoted to may send you a dream while you sleep, lending you a stronger boon for a while.
  - A boss leaves its Soul of Power whenever someone nearby hasn't claimed it yet, and each player can claim a star point from it once per run.
@@ -47,6 +62,8 @@
  - Each Ascension brings Ragnarök closer for everyone, while always leaving a little warning.
  - With Eternal Hall, a deity's shrines can give you an island of your own in their biome, and take you back to it.
  - Servers can change which boss opens which items for the progression lock in a file of its own.
+ - Works with Valheim 1.0.30.
+ - An item that breaks while being upgraded gives back the usual materials, no longer raised by the Exacting oath, and they stack with the rest.
  ```
 
 **0.7.8**

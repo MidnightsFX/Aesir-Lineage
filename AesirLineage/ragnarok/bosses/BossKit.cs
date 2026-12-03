@@ -10,22 +10,26 @@ namespace AesirLineage.ragnarok.bosses {
     // A colour to turn something to: every colour takes `Hue`, keeps its brightness, and has its saturation held
     // between the two bounds. A floor above 0 makes white and grey take the hue too, which suits a creature's body but
     // turns an effect's smoke into a wall of colour; `Glow` is the same tint with greys left grey, for effects.
+    // `Brightness` scales the brightness kept: the eye sees green as far brighter than the orange fire it replaces, so
+    // green flames at fire's own brightness bloom to white.
     internal readonly struct Tint {
         internal readonly float Hue;
         internal readonly float MinSaturation;
         internal readonly float MaxSaturation;
+        internal readonly float Brightness;
 
-        internal Tint(float hue, float minSaturation = 0f, float maxSaturation = 1f) {
+        internal Tint(float hue, float minSaturation = 0f, float maxSaturation = 1f, float brightness = 1f) {
             Hue = hue;
             MinSaturation = minSaturation;
             MaxSaturation = maxSaturation;
+            Brightness = brightness;
         }
 
-        internal Tint Glow => new Tint(Hue, 0f, MaxSaturation);
+        internal Tint Glow => new Tint(Hue, 0f, MaxSaturation, Brightness);
 
         internal Color Apply(Color color) {
             Color.RGBToHSV(color, out _, out float s, out float v);
-            Color result = Color.HSVToRGB(Hue, Mathf.Clamp(s, MinSaturation, MaxSaturation), v, hdr: true);
+            Color result = Color.HSVToRGB(Hue, Mathf.Clamp(s, MinSaturation, MaxSaturation), v * Brightness, hdr: true);
             result.a = color.a;
             return result;
         }
@@ -60,11 +64,7 @@ namespace AesirLineage.ragnarok.bosses {
             internal const string BoltLaunch = "sfx_imp_fireball_launch";
             internal const string Summon = "sfx_frozenking_spirit_summon";
             internal const string SummonRise = "sfx_DraugrSpawn";
-            internal const string FireCharge = "sfx_imp_alerted";
-            internal const string FireNova = "sfx_imp_fireball_explode";
-            internal const string Teleport = "sfx_spawn";
             internal const string Wind = "sfx_frozenking_frozentwirl_wind";
-            internal const string Screech = "sfx_hatchling_alerted";
         }
 
         private static GameObject container;
@@ -93,6 +93,17 @@ namespace AesirLineage.ragnarok.bosses {
             edit(item.m_itemData.m_shared);
             ItemManager.Instance.AddItem(new CustomItem(prefab, false));
             return prefab;
+        }
+
+        // A sweeping blow `angle` degrees wide, `range` out from the creature's middle at `height` above its feet.
+        internal static void Melee(Attack attack, string animation, float range, float height, float angle, float width) {
+            attack.m_attackType = global::Attack.AttackType.Horizontal;
+            attack.m_attackAnimation = animation;
+            attack.m_attackProjectile = null;
+            attack.m_attackRange = range;
+            attack.m_attackHeight = height;
+            attack.m_attackAngle = angle;
+            attack.m_attackRayWidth = width;
         }
 
         // A copy of a vanilla prefab (a projectile, an area effect, a visual effect), changed by `edit` and registered
@@ -231,6 +242,25 @@ namespace AesirLineage.ragnarok.bosses {
             });
         }
 
+        // Yagluth's nova ring recoloured, without its dust clouds, which turned pale and scaled up fill the screen.
+        internal static GameObject Ring(string name, Tint tint, float scale) {
+            return Recolored(name, Vfx.Shockwave, tint, scale, nova => {
+                foreach (Transform cloud in nova.GetComponentsInChildren<Transform>(true).Where(t => t.name.Contains("poff"))) {
+                    cloud.gameObject.SetActive(false);
+                }
+            });
+        }
+
+        // A copy of a vanilla sound played `pitch` times as high.
+        internal static GameObject Pitched(string name, string basePrefab, float pitch) {
+            return Prefab(name, basePrefab, prefab => {
+                foreach (ZSFX sound in prefab.GetComponentsInChildren<ZSFX>(true)) {
+                    sound.m_minPitch *= pitch;
+                    sound.m_maxPitch *= pitch;
+                }
+            });
+        }
+
         // A teleport an attack fires as its projectile (see BlinkStrike).
         internal static GameObject Blink(string name, EffectList leave, EffectList arrive, GameObject arriveAoe) {
             GameObject prefab = Local(name);
@@ -241,10 +271,37 @@ namespace AesirLineage.ragnarok.bosses {
             return prefab;
         }
 
+        // A component an attack fires as its projectile, to do its own work where the blow lands (see FetterBreak).
+        internal static T Fired<T>(string name) where T : Component {
+            return Local(name).AddComponent<T>();
+        }
+
         // A big creature: hard to push around, and staggered only by a parry, not by the damage it takes.
         internal static void MakeHeavy(GameObject creature, float mass) {
             if (creature.GetComponent<Rigidbody>() is Rigidbody body) { body.mass = mass; }
             if (creature.GetComponent<Character>() is Character character) { character.m_staggerDamageFactor = 0f; }
+        }
+
+        // Steps for a humanoid boss whose walk and run drive the animator's "footstep" curve (BossPrefabs' Footsteps):
+        // `ground` everywhere but in water, at the foot in front. FootStep only follows the curve for a creature with feet.
+        internal static void Footsteps(GameObject creature, string[] ground, string[] water) {
+            Animator animator = creature.GetComponentInChildren<Animator>(true);
+            HumanBone[] human = animator != null && animator.avatar != null && animator.avatar.isHuman ? animator.avatar.humanDescription.human : new HumanBone[0];
+            Transform[] bones = creature.GetComponentsInChildren<Transform>(true);
+            Transform[] feet = human.Where(h => h.humanName == "LeftFoot" || h.humanName == "RightFoot")
+                .Select(h => bones.FirstOrDefault(b => b.name == h.boneName)).Where(b => b != null).ToArray();
+            if (feet.Length == 0) { Logger.LogWarning($"World boss {creature.name} has no humanoid feet to step with."); return; }
+            FootStep steps = creature.GetComponent<FootStep>() ?? creature.AddComponent<FootStep>();
+            steps.m_feet = feet;
+            // A boss is heard well beyond the 20 m the game's creatures step within.
+            steps.m_footstepCullDistance = 40f;
+            const FootStep.MotionType moving = FootStep.MotionType.Jog | FootStep.MotionType.Run | FootStep.MotionType.Walk | FootStep.MotionType.Sneak;
+            GameObject[] Prefabs(string[] names) => Effects(names).m_effectPrefabs.Select(e => e.m_prefab).ToArray();
+            // FootStep plays the last that matches, so water comes after the ground that includes it.
+            steps.m_effects = new List<FootStep.StepEffect>() {
+                new FootStep.StepEffect() { m_name = "ground", m_motionType = moving, m_material = FootStep.GroundMaterial.Everything, m_effectPrefabs = Prefabs(ground) },
+                new FootStep.StepEffect() { m_name = "water", m_motionType = moving, m_material = FootStep.GroundMaterial.Water, m_effectPrefabs = Prefabs(water) },
+            };
         }
 
         internal static EffectList Effects(params string[] prefabs) {
@@ -278,7 +335,9 @@ namespace AesirLineage.ragnarok.bosses {
         private static Shader creatureShader;
 
         // A boss body's materials on the game's creature shader, so it is lit like the creatures around it; `glow`
-        // lights the body's glow mask. The bundle can only carry Unity's own shaders.
+        // lights the body's glow mask. The bundle can only carry Unity's own shaders. The shader's defaults leave a body
+        // half glossy, glistening in the sun, with its normal map unused; the game's furred and hide-covered creatures
+        // (the wolf, the boar) are set as here.
         internal static void Look(GameObject body, Color glow) {
             if (creatureShader == null) {
                 creatureShader = Shader.Find("Custom/Creature") ?? Resources.FindObjectsOfTypeAll<Shader>().FirstOrDefault(s => s.name == "Custom/Creature");
@@ -295,6 +354,9 @@ namespace AesirLineage.ragnarok.bosses {
                     }
                     bool glows = source.HasProperty("_EmissionMap") && source.GetTexture("_EmissionMap") != null;
                     material.SetColor("_Color", Color.white);
+                    material.SetFloat("_Glossiness", 0.1f);
+                    material.SetFloat("_Metallic", 0f);
+                    if (material.GetTexture("_BumpMap") != null) { material.EnableKeyword("_NORMALMAP"); }
                     material.SetColor("_EmissionColor", glows ? glow : Color.black);
                     if (glows) { material.EnableKeyword("_EMISSION"); }
                     made[source] = material;
@@ -315,13 +377,15 @@ namespace AesirLineage.ragnarok.bosses {
         }
 
         // A copy of part of a vanilla creature's body (its flames, smoke or a sound loop), turned to `tint`, for
-        // Attach to put on a boss's bone when it spawns.
-        internal static GameObject Attachment(string vanilla, string part, Tint? tint) {
+        // Attach to put on a boss's bone when it spawns. `scale` replaces the part's own, which only fits the vanilla
+        // creature's bones when they are scaled (Fader's are scaled 100 and its parts 0.01).
+        internal static GameObject Attachment(string vanilla, string part, Tint? tint, float? scale = null) {
             GameObject source = PrefabManager.Instance.GetPrefab(vanilla);
             Transform found = source == null ? null : source.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == part);
             if (found == null) { Logger.LogWarning($"World boss attachment {vanilla}/{part} was not found."); return null; }
             GameObject copy = Object.Instantiate(found.gameObject, Container, false);
             copy.name = part;
+            if (scale.HasValue) { copy.transform.localScale = Vector3.one * scale.Value; }
             copy.SetActive(true);
             if (tint.HasValue) { Recolor(copy, tint.Value); }
             return copy;

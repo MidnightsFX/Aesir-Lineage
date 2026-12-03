@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.Audio;
 using AesirLineage.starmap;
 
 namespace AesirLineage.ui {
@@ -26,10 +28,19 @@ namespace AesirLineage.ui {
             AudioClip clip = Clip(tier);
             if (clip == null) { return; }
             // AudioMan lives in the game scene, so the mixer is looked up when there is a sound to play.
-            if (source.outputAudioMixerGroup == null && AudioMan.instance != null) {
-                source.outputAudioMixerGroup = AudioMan.instance.m_guiMixer;
-            }
+            if (source.outputAudioMixerGroup == null) { source.outputAudioMixerGroup = InterfaceGroup(); }
             source.PlayOneShot(clip);
+        }
+
+        // The game's interface sounds turn down with its effects and master volume through the master mixer's GUI
+        // group. AudioMan's own m_guiMixer is left unset, and a source with no group plays at full volume whatever the
+        // settings.
+        private static AudioMixerGroup InterfaceGroup() {
+            AudioMan audio = AudioMan.instance;
+            if (audio == null) { return null; }
+            if (audio.m_guiMixer != null) { return audio.m_guiMixer; }
+            AudioMixerGroup[] groups = audio.m_masterMixer != null ? audio.m_masterMixer.FindMatchingGroups("") : new AudioMixerGroup[0];
+            return groups.FirstOrDefault(g => g.name == "GUI") ?? groups.FirstOrDefault(g => g.name == "SFX");
         }
 
         private static AudioClip Clip(NodeTier tier) {

@@ -94,7 +94,8 @@ namespace AesirLineage.ragnarok {
         // Settings can move the end of the cycle, so the snapshot is rebuilt every tick and sent only when it changed.
         private static void PublishIfChanged(RagnarokState state) {
             RagnarokSnapshot next = new RagnarokSnapshot(ValConfig.RagnarokEnabled.Value && state.CycleStarted, state.Phase, state.Cycle,
-                state.CycleStartSeconds, CycleEnd(state), state.WorldBossPrefab, new Vector2(state.RingX, state.RingZ), state.RingRadius);
+                state.CycleStartSeconds, CycleEnd(state), state.WorldBossPrefab, new Vector2(state.WorldBossX, state.WorldBossZ),
+                new Vector2(state.RingX, state.RingZ), state.RingRadius);
             if (next.SameAs(Ragnarok.Current)) { return; }
             RagnarokNetwork.BroadcastState(next);
         }
@@ -126,7 +127,10 @@ namespace AesirLineage.ragnarok {
                 return false;
             }
             // Its owner destroys it on death, and the server hears of it wherever that happened.
-            if (RagnarokPlacement.ParseId(state.WorldBoss) is ZDOID id && ZDOMan.instance.GetZDO(id) != null) { return false; }
+            if (RagnarokPlacement.ParseId(state.WorldBoss) is ZDOID id && ZDOMan.instance.GetZDO(id) is ZDO boss) {
+                FollowWorldBoss(state, boss.GetPosition());
+                return false;
+            }
             RagnarokWorldBosses.WorldBoss slain = RagnarokWorldBosses.Find(state.WorldBossPrefab);
             if (slain != null) { RagnarokNetwork.BroadcastWorldBoss(slain, Heightmap.Biome.None, slain: true); }
             Logger.LogWarning($"Ragnarok: {state.WorldBossPrefab} is dead; cycle {state.Cycle} is over.");
@@ -144,14 +148,26 @@ namespace AesirLineage.ragnarok {
                 }
                 return false;
             }
+            Vector3 position = zdo.GetPosition();
             state.WorldBossPrefab = boss.Prefab;
             state.WorldBoss = RagnarokPlacement.KeyOf(zdo.m_uid);
+            state.WorldBossX = position.x;
+            state.WorldBossZ = position.z;
             RagnarokSave.Save();
             PublishIfChanged(state);
-            Vector3 position = zdo.GetPosition();
             RagnarokNetwork.BroadcastWorldBoss(boss, WorldGenerator.instance.GetBiome(position), slain: false);
             Logger.LogWarning($"Ragnarok: {boss.Prefab} rises at {position.x:0}, {position.z:0}.");
             return true;
+        }
+
+        // The boss hunts players across the world, so its area on the map moves to it once it has left.
+        private static void FollowWorldBoss(RagnarokState state, Vector3 position) {
+            Vector2 at = new Vector2(position.x, position.z);
+            if (Vector2.Distance(at, new Vector2(state.WorldBossX, state.WorldBossZ)) <= RagnarokBossMap.AreaRadius) { return; }
+            state.WorldBossX = at.x;
+            state.WorldBossZ = at.y;
+            RagnarokSave.Save();
+            PublishIfChanged(state);
         }
 
         private static void EndRagnarok(RagnarokState state) {
