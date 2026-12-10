@@ -29,7 +29,7 @@ namespace AesirLineage
     {
         public const string PluginGUID = "MidnightsFX.AesirLineage";
         public const string PluginName = "AesirLineage";
-        public const string PluginVersion = "0.8.0";
+        public const string PluginVersion = "0.9.0";
         internal const string EternalHallGuid = "MidnightsFX.EternalHall";
         
         // Use this class to add your own localization to the game
