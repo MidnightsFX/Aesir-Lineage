@@ -84,3 +84,19 @@ crashlytics-build.properties
 
 # AssetBundles (manual copy these)
 /[Aa]ssetBundles*
+
+# Built from paid Asset Store content (dont distribute!)
+/[Aa]ssets/AesirLineage/Vfx/al_vfx_*_wings.prefab*
+/[Aa]ssets/AesirLineage/Vfx/al_vfx_*_soul_orb.prefab*
+/[Aa]ssets/AesirLineage/Vfx/al_vfx_*_soul_ground.prefab*
+/[Aa]ssets/AesirLineage/Vfx/Materials/al_shadowtrail.png*
+/[Aa]ssets/Boons/BoonGranted.prefab*
+/[Aa]ssets/Boons/GoldenSwirl.prefab*
+/[Aa]ssets/Boons/HarvestBonus.prefab*
+/[Aa]ssets/Boons/NatureGeneric.prefab*
+/[Aa]ssets/Boons/SnowSwirlSoft.prefab*
+/[Aa]ssets/LevelDisplay/Aura/
+/[Aa]ssets/LevelDisplay/Aura.meta
+/[Aa]ssets/LevelDisplay/Wings/
+/[Aa]ssets/LevelDisplay/Wings.meta
+/[Aa]ssets/Materials/Images/Circle_Nature.png*
