@@ -1,4 +1,5 @@
-using System.Collections.Generic;
+using System;
+using System.Linq;
 using UnityEngine;
 using AesirLineage.common;
 
@@ -6,9 +7,9 @@ namespace AesirLineage.ragnarok {
     // Ragnarok: a repeating cycle in the main world.
     //
     // A cycle counts down a number of in-game days. As it runs, creatures spawn more often, and in its last
-    // stretch heralds of Ragnarok appear near players in the main world. When it ends Ragnarok itself begins: a
-    // world boss rises near a player in the main world (RagnarokWorldBosses), and Ragnarok lasts until it is
-    // killed. Then the next cycle starts. See RagnarokServer for the server's side.
+    // stretch heralds of Ragnarok appear in remote parts of the main world. When it ends Ragnarok itself begins:
+    // world bosses rise, one unless MaxWorldBosses allows more (RagnarokWorldBosses), and Ragnarok lasts until they
+    // are killed. Then the next cycle starts. See RagnarokServer for the server's side.
     //
     // Every machine works the countdown out the same way, from the cycle's start and end in ZNet time (which
     // the server keeps in step on every client) and the synced config, so the HUD and the spawn scaling need
@@ -16,11 +17,12 @@ namespace AesirLineage.ragnarok {
 
     public enum RagnarokPhase {
         Countdown = 0,
-        // The countdown has run out. Lasts until the world boss is killed.
+        // The countdown has run out. Lasts until the world bosses are killed.
         Ragnarok = 1,
     }
 
-    // What the server saves about the cycle, in a file beside the world (RagnarokSave).
+    // What the server saves about the cycle, in a file beside the world (RagnarokSave). The heralds and world bosses
+    // are saved with the world itself (RagnarokTracker).
     public class RagnarokState {
         public int Cycle = 1;
         public bool CycleStarted;
@@ -28,18 +30,23 @@ namespace AesirLineage.ragnarok {
         // in a world younger than the cycle moves the start to before the world began.
         public double CycleStartSeconds;
         public RagnarokPhase Phase = RagnarokPhase.Countdown;
-        // During Ragnarok, the world boss's prefab and ZDO id ("user:id"); both empty until it has risen.
-        public string WorldBossPrefab = "";
-        public string WorldBoss = "";
-        // The centre of the world boss's area on the map, moved to the boss whenever it strays out (RagnarokBossMap).
-        public float WorldBossX;
-        public float WorldBossZ;
-        // ZDO ids ("user:id") of the heralds that have appeared this cycle and may still be alive.
-        public List<string> Heralds = new List<string>();
         // The ring's smallest circle for this cycle (RagnarokRing). A radius of 0 means none is chosen yet.
         public float RingX;
         public float RingZ;
         public float RingRadius;
+    }
+
+    // A living herald or world boss, and the centre of its area on the map.
+    internal readonly struct RagnarokSpawn : IEquatable<RagnarokSpawn> {
+        internal readonly string Prefab;
+        internal readonly Vector2 Area;
+
+        internal RagnarokSpawn(string prefab, Vector2 area) {
+            Prefab = prefab;
+            Area = area;
+        }
+
+        public bool Equals(RagnarokSpawn other) => Prefab == other.Prefab && Area == other.Area;
     }
 
     // The cycle as every machine sees it. Swapped as a whole.
@@ -49,31 +56,28 @@ namespace AesirLineage.ragnarok {
         internal readonly int Cycle;
         internal readonly double StartSeconds;
         internal readonly double EndSeconds;
-        // During Ragnarok, the world boss that has risen; empty until then.
-        internal readonly string WorldBossPrefab;
-        internal readonly Vector2 WorldBossArea;
+        internal readonly RagnarokSpawn[] Spawns;
         internal readonly Vector2 RingCenter;
         internal readonly float RingRadius;
 
-        internal static readonly RagnarokSnapshot None = new RagnarokSnapshot(false, RagnarokPhase.Countdown, 0, 0, 0, "", Vector2.zero, Vector2.zero, 0f);
+        internal static readonly RagnarokSnapshot None = new RagnarokSnapshot(false, RagnarokPhase.Countdown, 0, 0, 0, new RagnarokSpawn[0], Vector2.zero, 0f);
 
-        internal RagnarokSnapshot(bool active, RagnarokPhase phase, int cycle, double start, double end, string worldBossPrefab, Vector2 worldBossArea,
+        internal RagnarokSnapshot(bool active, RagnarokPhase phase, int cycle, double start, double end, RagnarokSpawn[] spawns,
             Vector2 ringCenter, float ringRadius) {
             Active = active;
             Phase = phase;
             Cycle = cycle;
             StartSeconds = start;
             EndSeconds = end;
-            WorldBossPrefab = worldBossPrefab ?? "";
-            WorldBossArea = worldBossArea;
+            Spawns = spawns;
             RingCenter = ringCenter;
             RingRadius = ringRadius;
         }
 
         internal bool SameAs(RagnarokSnapshot other) {
             return other != null && Active == other.Active && Phase == other.Phase && Cycle == other.Cycle
-                && StartSeconds == other.StartSeconds && EndSeconds == other.EndSeconds && WorldBossPrefab == other.WorldBossPrefab
-                && WorldBossArea == other.WorldBossArea && RingCenter == other.RingCenter && RingRadius == other.RingRadius;
+                && StartSeconds == other.StartSeconds && EndSeconds == other.EndSeconds && Spawns.SequenceEqual(other.Spawns)
+                && RingCenter == other.RingCenter && RingRadius == other.RingRadius;
         }
     }
 
@@ -98,7 +102,7 @@ namespace AesirLineage.ragnarok {
             }
         }
 
-        internal static double SecondsLeft => CountingDown ? System.Math.Max(0, Current.EndSeconds - Now) : 0;
+        internal static double SecondsLeft => CountingDown ? Math.Max(0, Current.EndSeconds - Now) : 0;
 
         // In-game days until Ragnarok, or -1 while it is not counting down.
         internal static double DaysLeft => CountingDown ? SecondsLeft / DayLengthSeconds : -1;

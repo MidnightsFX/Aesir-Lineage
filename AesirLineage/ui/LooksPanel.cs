@@ -41,6 +41,7 @@ namespace AesirLineage.ui {
             back.raycastTarget = true;
             LooksPanel panel = go.AddComponent<LooksPanel>();
             panel.Build(rt);
+            ConfigUI.ScaleWithGui(go);
             return panel;
         }
 

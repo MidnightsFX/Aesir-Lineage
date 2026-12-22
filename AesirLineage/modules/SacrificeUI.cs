@@ -300,7 +300,8 @@ namespace AesirLineage.modules
                 draggable: true);
             // Hide it right away
             SacrificePanel.SetActive(false);
-
+            // While hidden: CreateToggle below keeps the toggle's world size, so the panel must not be scaled yet.
+            ConfigUI.ScaleWithGui(SacrificePanel);
 
             GameObject dietyImageHolder = Object.Instantiate(new GameObject("DeityImage"), SacrificePanel.transform);
             dietyImageHolder.transform.localPosition = new Vector3(-323f, 323f);

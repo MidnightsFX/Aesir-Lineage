@@ -1,7 +1,6 @@
 using BepInEx;
 using HarmonyLib;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using AesirLineage.common;
 using YamlDotNet.Serialization;
@@ -71,9 +70,6 @@ namespace AesirLineage.ragnarok {
                 try { File.Copy(path, path + ".broken", true); } catch { }
             }
             State ??= new RagnarokState();
-            State.Heralds ??= new List<string>();
-            State.WorldBossPrefab ??= "";
-            State.WorldBoss ??= "";
         }
 
         internal static void Save() {

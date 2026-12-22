@@ -10,8 +10,8 @@ namespace AesirLineage.ui {
     /// right of the inventory (compendium, skills, trophies, achievements, PvP), where Clans adds its own.
     ///
     /// The button is a copy of the trophies button, at the end of that row, which is spread out again to fit it on
-    /// the board. It is added after Clans, whose buttons (one in the PvP toggle's place, its activity tracker's left of
-    /// the compendium) are already in the row then and are spread out with the rest.
+    /// the board each time the inventory opens: that is when Path of Valheiman shrinks and respaces the row to add its
+    /// loot filter.
     ///
     /// Auga replaces that row with its own row of diamond buttons under the character's name, so under Auga the
     /// button is registered there as a link through Auga's API (vendor/Auga/API.cs). An Auga older than that API has
@@ -26,8 +26,6 @@ namespace AesirLineage.ui {
         private static bool warnedNoPlace;
 
         [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Awake))]
-        // Clans' Harmony ID: its buttons must be in the row before the row is spread out.
-        [HarmonyAfter("MidnightsFX.Clans")]
         private static class AddInventoryButton {
             private static void Postfix(InventoryGui __instance) {
                 try {
@@ -42,6 +40,14 @@ namespace AesirLineage.ui {
                     Logger.LogWarning($"Could not add the star map button to the inventory: {e}");
                 }
             }
+        }
+
+        // After Path of Valheiman (Normal), and after Clans has put its button in the hidden PvP toggle's place (Low).
+        // Clans hangs its activity tracker's button off the finished row's left end after this (Last).
+        [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Show))]
+        private static class SpreadRow {
+            [HarmonyPriority(Priority.VeryLow)]
+            private static void Postfix(InventoryGui __instance) => LayOutRow(__instance.m_info);
         }
 
         private static void Open() {
@@ -81,32 +87,37 @@ namespace AesirLineage.ui {
             rect.anchorMin = texts.anchorMin;
             rect.anchorMax = texts.anchorMax;
             rect.pivot = new Vector2(0.5f, 0.5f);
-            LayOutRow((RectTransform)info, texts, rect);
             return true;
         }
 
         /// <summary>
         /// Spreads the row evenly across the board with the star map button last, at the game's own spacing while
         /// that fits and closer together when it does not, so no button hangs off the board's edge. Buttons sharing
-        /// a slot (Clans' button where the PvP toggle was) stay together, and a hidden button keeps its slot.
+        /// a slot (Clans' button where the PvP toggle was) stay together, a hidden button keeps its slot, and a button
+        /// hanging off the board's edge (Clans' activity tracker's) is not part of the row.
         /// </summary>
-        private static void LayOutRow(RectTransform info, RectTransform texts, RectTransform self) {
+        private static void LayOutRow(RectTransform info) {
+            RectTransform texts = info != null ? info.Find("Texts") as RectTransform : null;
+            RectTransform self = info != null ? info.Find(ButtonName) as RectTransform : null;
+            if (texts == null || self == null) { return; }
             float rowY = Center(texts).y;
+            float middle = (0.5f - texts.anchorMin.x) * info.rect.width;
             SortedDictionary<int, List<RectTransform>> slots = new SortedDictionary<int, List<RectTransform>>();
             foreach (Transform child in info) {
                 if (child == self || !(child is RectTransform other) || other.GetComponent<Selectable>() == null) { continue; }
                 if (other.anchorMin != texts.anchorMin || other.anchorMax != texts.anchorMax) { continue; }
                 Vector2 center = Center(other);
                 if (Mathf.Abs(center.y - rowY) > texts.rect.height / 2f) { continue; }
+                if (Mathf.Abs(center.x - middle) > info.rect.width / 2f) { continue; }
                 int key = Mathf.RoundToInt(center.x);
                 if (!slots.TryGetValue(key, out List<RectTransform> slot)) { slots[key] = slot = new List<RectTransform>(); }
                 slot.Add(other);
             }
 
             int count = slots.Count + 1;
-            float room = info.rect.width - self.rect.width - 2f * BoardEdge;
+            self.localScale = texts.localScale;
+            float room = info.rect.width - self.rect.width * self.localScale.x - 2f * BoardEdge;
             float step = Mathf.Min(Step(info, texts), room / (count - 1));
-            float middle = (0.5f - texts.anchorMin.x) * info.rect.width;
             int index = 0;
             foreach (List<RectTransform> slot in slots.Values) {
                 float x = middle + (index++ - (count - 1) / 2f) * step;

@@ -19,7 +19,7 @@ The mod aims to stay close to even on power. It can make your journey much easie
 - **Looks.** Each deity's aura, wings, footprints, weapon glow and kill effect, earned with their stars and chosen in the star map. Purely for show, and a server can turn them off.
 - **Quick setup.** A short tutorial on first launch chooses how your world plays, and opens again any time from Mod Config.
 - **An optional progression lock.** Gear, food and building from each biome stay sealed until you defeat the boss before it.
-- **An optional Ragnarök.** A cycle that ends in a world boss: creatures grow bolder, heralds roam the world, a ring of fire closes in, and when the countdown runs out one of eight world bosses rises inside it. Heralds and world bosses give star points, and each Ascension brings Ragnarök closer.
+- **An optional Ragnarök.** A cycle that ends in a world boss: creatures grow bolder, heralds appear in remote places for you to hunt down, a ring of fire closes in, and when the countdown runs out one of eight world bosses rises inside it. Heralds and world bosses give star points, and each Ascension brings Ragnarök closer.
 - **Eternal Hall.** The shrines can give you an island of your own.
 
 ## The deities
@@ -137,10 +137,11 @@ A sealed item's tooltip names the boss that opens it, and trying to use it tells
 Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives in cycles of 30 in-game days, each ending in Ragnarök. A countdown at the top of the screen shows how long is left.
 
 - **The world grows wilder.** Creatures spawn more and more often as the end nears, up to three times as often by the end.
-- **Heralds appear.** In the last tenth of the cycle, heralds of Ragnarök roam near players in the main world: one larger, tougher creature for each biome, with a boss health bar. Each herald killed gives its biome's deity a star point.
+- **Heralds appear.** In the last tenth of the cycle, heralds of Ragnarök appear one by one across the main world, up to 10 at once: a larger, tougher creature for each biome, with a boss health bar. Each one is announced to everyone and marked on the map and minimap with a red circle and its trophy, for whoever goes out to kill it. It gives its biome's deity a star point. Heralds stay until they are killed, through Ragnarök and server restarts.
+- **They appear far from home**, at least 500 m from every player, anything players have built and each other (`RagnarokSpawnDistance`). Each keeps to its biome's part of the world, by distance from the middle to the edge: Meadows in the inner 25%, Black Forest 15 to 45%, Swamp 25 to 60%, Mountain 30 to 70%, Ocean 30 to 80%, Plains 45 to 80%, Mistlands 60 to 90%, and Ashlands and Deep North in the outer 20%.
 - **Surtr's fire closes in.** From 30 in-game days before Ragnarök to 3 days before it, a ring closes in on the main world in ten steps, until only its last circle, about a fifth of the world, is left. Each cycle the last circle is somewhere new, chosen to hold plenty of land. The map and minimap show the ring: red where it has closed, yellow where it is still to close, and a brighter line where it closes next. The countdown says when it next closes.
 - **Outside the ring** creatures hit twice as hard. With `RingTrueDamage` on, the fire also burns you every second, past armor and resistances: one stack as you step out and one more for each minute you stay, up to one for each step the ring has closed, falling by one for each minute back inside. Dungeons count by where they lie, so one under a closed part of the world is outside too. Eternal Hall's islands are never outside it.
-- **Ragnarök comes.** When the countdown runs out, a world boss rises near a player in the main world and hunts the nearest player, and the countdown gives way to "Ragnarök now!". It lasts until the boss is killed: creatures keep spawning at their fastest and heralds keep coming. If nobody is in the main world, the boss rises near the next player who goes there. With the ring on, it rises only inside the last circle, near the first player there. The map and minimap mark the area it is in with its icon, like a raid, and the mark moves with the boss if it roams away.
+- **Ragnarök comes.** When the countdown runs out, a world boss rises far from players and their buildings, inside the ring's last circle, or anywhere in the main world with the ring off, and the countdown gives way to "Ragnarök now!". It hunts whoever comes near. Ragnarök lasts until it is killed: creatures keep spawning at their fastest and heralds keep coming. The map and minimap mark the area it is in with a red circle and a boss icon, like a raid, and the mark moves with the boss if it roams away. With `MaxWorldBosses` above 1, that many rise, and all of them must be killed.
 - **Kill it** and Ragnarök is turned back: the next cycle begins. Nothing in the world is lost. It leaves a Soul of Power for its deity, claimed like any boss's.
 - **Ascension brings it closer**, by 3 in-game days each time (see [Ascension](#ascension)).
 - **With Eternal Hall**, its islands stay calm: heralds and world bosses never appear there, and creatures there spawn as usual unless `ScaleIslandSpawns` is on.
@@ -162,13 +163,15 @@ Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives
   | `RagnarokEnabled` | off | Every cycle ends in Ragnarök |
   | `RagnarokCycleDays` | 30 | In-game days of countdown before Ragnarök |
   | `RagnarokWorldBoss` | on | A world boss rises at Ragnarök, and Ragnarök lasts until it is killed. Off, it passes at once |
+  | `MaxWorldBosses` | 1 | World bosses that rise at Ragnarök, all of which must be killed to end it |
+  | `RagnarokSpawnDistance` | 500 | Metres heralds and world bosses keep from players, their buildings and each other when they appear. A world boss settles for less if nowhere is that far |
   | `WorldBossHealthMultiplier` | 1 | How tough the world bosses are |
   | `WorldBossSouls` | on | A slain world boss leaves a Soul of Power for its deity |
   | `SpawnRateStart`, `SpawnRateEnd` | 1, 3 | How often creatures spawn by day at the start and end of the cycle |
   | `NightSpawnRateStart`, `NightSpawnRateEnd` | 1, 3 | The same at night |
   | `ScaleIslandSpawns` | off | Eternal Hall's islands get the rising spawn rate too |
-  | `HeraldPhase` | 0.1 | The last part of the cycle in which heralds roam |
-  | `MaxHeralds`, `HeraldSpawnMinutes` | 5, 8 | Most heralds at once, and real minutes between them |
+  | `HeraldPhase` | 0.1 | The last part of the cycle in which heralds appear |
+  | `MaxHeralds`, `HeraldSpawnMinutes` | 10, 8 | Most heralds alive at once, and real minutes between them |
   | `HeraldStars`, `HeraldHealthMultiplier` | 2, 6 | How strong a herald is |
   | `RagnarokHeralds`, `RagnarokHeraldPoints` | each biome's deity, 1 | Which deity each herald honours, and the star points its kill gives |
   | `RagnarokRing` | on | The ring closes in, and the world boss rises inside its last circle |
@@ -180,22 +183,23 @@ Off unless a server turns on `RagnarokEnabled`. With it on, the main world lives
   | `RagnarokCountdownPosition` | `TopCenter` | Your own: where it is, `TopCenter`, `TopLeft`, `UnderMinimap`, `BottomLeft`, `BottomCenter` or `BottomRight` |
   | `RagnarokCountdownOffset` | 0, 0 | Your own: moves it from there, x to the right and y up |
 
-- The cycle is kept next to the world save, in `<world>.aesirlineage.ragnarok.yaml`.
+- The cycle is kept next to the world save, in `<world>.aesirlineage.ragnarok.yaml`. Heralds and world bosses are saved in the world itself.
 - Admins can check and change it with `al-ragnarok`:
 
   | Command | Does |
   | ----------- | ----------- |
-  | `al-ragnarok status` | Shows the cycle and the ring |
+  | `al-ragnarok status` | Shows the cycle, the ring, and where each herald and world boss is |
   | `al-ragnarok now` | Starts Ragnarök now |
   | `al-ragnarok days <n>` | Sets the days left |
   | `al-ragnarok restart` | Starts the countdown over |
   | `al-ragnarok herald [biome]` | Places a herald near you |
-  | `al-ragnarok boss [name]` | Places a world boss near you, without starting Ragnarök: `Modgud`, `Sinmara`, `Hraesvelgr`, `Nidhogg`, `Jormungandr`, `Fenrir`, `Saehrimnir` or `Fjalarr` |
+  | `al-ragnarok boss [name]` | Places a world boss near you, without starting Ragnarök. If it is still alive when Ragnarök comes, it counts towards `MaxWorldBosses`: `Modgud`, `Sinmara`, `Hraesvelgr`, `Nidhogg`, `Jormungandr`, `Fenrir`, `Saehrimnir` or `Fjalarr` |
 
 ## Compatibility
 Can you use this with Epicloot? Can you use this with Jewelcrafting? _**Absolutely**_! I can't promise there will be no bugs or conflicts, but I am always interested in addressing those.
 
 - With Auga, the star map's button is in the row of buttons under your character's name.
+- With Clans and Path of Valheiman, the star map's button shares the inventory's row evenly with theirs.
 - World Advancement Progression has a progression lock of its own. Turn on one of the two, not both.
 - With Eternal Hall, the shrines give islands of your own, and Ragnarök leaves the islands alone.
 

@@ -8,9 +8,9 @@ using AesirLineage.common;
 
 namespace AesirLineage.ragnarok {
     // Heralds of Ragnarok: one miniboss per biome, each a larger, tougher copy of a vanilla creature with
-    // its own name and a boss health bar. In the last part of a cycle the server keeps a few of them in the
-    // main world, each appearing near a player there in the biome they stand in. Killing one gives star points
-    // to the deity the RagnarokHeralds setting names for it (Deeds).
+    // its own name and a boss health bar. In the last part of a cycle the server raises them one by one in remote
+    // parts of the main world (RagnarokPlacement), up to MaxHeralds alive. Killing one gives star points to the
+    // deity the RagnarokHeralds setting names for it (Deeds).
     //
     // The prefabs are fixed in code rather than read from config, because every machine has to register
     // the same prefabs at startup, before any server config arrives. What a herald is worth (stars and
@@ -22,6 +22,8 @@ namespace AesirLineage.ragnarok {
             internal float Scale;
             internal string Prefab => $"AL_Herald_{Biome}";
             internal string NameToken => $"$al_herald_{Biome.ToString().ToLowerInvariant()}";
+            // The trophy of the creature it is drawn from, for the map. Null when it has none.
+            internal Sprite Icon;
         }
 
         internal static readonly List<Herald> All = new List<Herald>() {
@@ -36,7 +38,7 @@ namespace AesirLineage.ragnarok {
             new Herald() { Biome = Heightmap.Biome.Ocean, BasePrefab = "Serpent", Scale = 1.3f },
         };
 
-        // Far enough that a herald is found rather than met.
+        // How far from an admin the one they place appears.
         private const float MinDistance = 70f;
         private const float MaxDistance = 160f;
 
@@ -69,8 +71,17 @@ namespace AesirLineage.ragnarok {
                 GameObject prefab = RagnarokCreatures.CloneAsBoss(herald.Prefab, herald.BasePrefab, herald.NameToken, herald.Scale);
                 if (prefab == null) { continue; }
                 prefab.AddComponent<RagnarokHerald>();
+                herald.Icon = TrophyIcon(prefab);
                 CreatureManager.Instance.AddCreature(new CustomCreature(prefab, false));
             }
+        }
+
+        private static Sprite TrophyIcon(GameObject prefab) {
+            CharacterDrop drops = prefab.GetComponent<CharacterDrop>();
+            if (drops == null) { return null; }
+            ItemDrop trophy = drops.m_drops.Select(d => d.m_prefab != null ? d.m_prefab.GetComponent<ItemDrop>() : null)
+                .FirstOrDefault(item => item != null && item.m_itemData.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Trophy);
+            return trophy != null ? trophy.m_itemData.GetIcon() : null;
         }
 
         // ---------------------------------------------------------------------------------------
@@ -78,51 +89,32 @@ namespace AesirLineage.ragnarok {
         // ---------------------------------------------------------------------------------------
 
         // Called every server tick while a cycle runs.
-        internal static void Tick(RagnarokState state) {
-            if (!Ragnarok.InHeraldPhase || ValConfig.MaxHeralds.Value <= 0) { return; }
-            if (Time.realtimeSinceStartup < nextSpawnTime) { return; }
+        internal static void Tick() {
+            if (!Ragnarok.InHeraldPhase || Time.realtimeSinceStartup < nextSpawnTime) { return; }
             nextSpawnTime = Time.realtimeSinceStartup + ValConfig.HeraldSpawnMinutes.Value * 60f;
+            if (RagnarokTracker.Heralds.Count() >= ValConfig.MaxHeralds.Value) { return; }
 
-            ForgetDead(state);
-            if (state.Heralds.Count >= ValConfig.MaxHeralds.Value) { return; }
-            List<Vector3> players = RagnarokPlacement.MainWorldPlayers();
-            if (players.Count == 0) { return; }
-            Vector3 near = players[UnityEngine.Random.Range(0, players.Count)];
-            if (TrySpawnNear(state, near, null, out Herald herald, out _)) {
+            // The biomes with the fewest heralds first, so they spread over the world.
+            foreach (Herald herald in All.OrderBy(h => RagnarokTracker.Heralds.Count(t => t.Prefab == h.Prefab)).ThenBy(_ => UnityEngine.Random.value)) {
+                if (!RagnarokPlacement.TryFindInBiome(herald.Biome, ValConfig.RagnarokSpawnDistance.Value, out Vector3 point)) { continue; }
+                if (RagnarokPlacement.Create(herald.Prefab, point, ValConfig.HeraldStars.Value + 1) == null) { continue; }
                 RagnarokNetwork.BroadcastHerald(herald.Biome);
+                return;
             }
-        }
-
-        // Heralds still in the world, by their saved ids.
-        internal static int Alive(RagnarokState state) {
-            ForgetDead(state);
-            return state.Heralds.Count;
-        }
-
-        private static void ForgetDead(RagnarokState state) {
-            int before = state.Heralds.Count;
-            state.Heralds.RemoveAll(key => !(RagnarokPlacement.ParseId(key) is ZDOID id) || ZDOMan.instance.GetZDO(id) == null);
-            if (state.Heralds.Count != before) { RagnarokSave.Save(); }
+            Logger.LogInfo("Ragnarok: no place for a herald is far enough from players and their buildings.");
         }
 
         // Places a herald a short way from a point. A null choice takes the herald of the biome it lands in. Serpents
         // are only placed for a player at sea.
-        internal static bool TrySpawnNear(RagnarokState state, Vector3 near, Herald choice, out Herald herald, out Vector3 position) {
+        internal static bool TryPlaceNear(Vector3 near, Herald choice, out Herald herald, out Vector3 position) {
             herald = null;
             position = Vector3.zero;
-            WorldGenerator generator = WorldGenerator.instance;
-            if (generator == null || ZNetScene.instance == null) { return false; }
-            bool atSea = choice != null ? choice.Biome == Heightmap.Biome.Ocean : generator.GetHeight(near.x, near.z) < RagnarokPlacement.DeepWater;
-
+            bool atSea = choice != null ? choice.Biome == Heightmap.Biome.Ocean : RagnarokPlacement.IsDeepWater(near);
             foreach (Vector3 point in RagnarokPlacement.PointsNear(near, atSea, MinDistance, MaxDistance)) {
-                Herald candidate = choice ?? ForBiome(atSea ? Heightmap.Biome.Ocean : generator.GetBiome(point));
-                ZDO zdo = candidate == null ? null : RagnarokPlacement.Create(candidate.Prefab, point, ValConfig.HeraldStars.Value + 1);
-                if (zdo == null) { continue; }
-                state.Heralds.Add(RagnarokPlacement.KeyOf(zdo.m_uid));
-                RagnarokSave.Save();
+                Herald candidate = choice ?? ForBiome(atSea ? Heightmap.Biome.Ocean : WorldGenerator.instance.GetBiome(point));
+                if (candidate == null || RagnarokPlacement.Create(candidate.Prefab, point, ValConfig.HeraldStars.Value + 1) == null) { continue; }
                 herald = candidate;
                 position = point;
-                Logger.LogInfo($"A {candidate.Biome} herald ({candidate.Prefab}) appeared at {point.x:0}, {point.y:0}, {point.z:0}.");
                 return true;
             }
             return false;

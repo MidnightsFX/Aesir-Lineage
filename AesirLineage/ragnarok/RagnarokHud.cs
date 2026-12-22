@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Jotunn.Managers;
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using AesirLineage.common;
@@ -16,7 +17,7 @@ namespace AesirLineage.ragnarok {
     }
 
     // The countdown to Ragnarok, where the player chose on the HUD. Shows the in-game time left and, as the end nears,
-    // the spawn rate and the heralds; during Ragnarok itself, the world boss that must be killed to end it. With the
+    // the spawn rate and the heralds; during Ragnarok itself, the world bosses that must be killed to end it. With the
     // ring on, also when it next closes, or that the player is outside it.
     public class RagnarokHud : MonoBehaviour {
         private const float UpdateInterval = 0.5f;
@@ -106,10 +107,8 @@ namespace AesirLineage.ragnarok {
             Localization loc = Localization.instance;
             if (snapshot.Phase == RagnarokPhase.Ragnarok) {
                 text.color = Dire;
-                RagnarokWorldBosses.WorldBoss boss = RagnarokWorldBosses.Find(snapshot.WorldBossPrefab);
-                text.text = loc.Localize("$al_hud_ragnarok_now") + "\n" + (boss != null
-                    ? loc.Localize("$al_hud_ragnarok_boss", loc.Localize(boss.NameToken))
-                    : loc.Localize(RagnarokRing.Active ? "$al_hud_ragnarok_waiting_ring" : "$al_hud_ragnarok_waiting")) + RingLine(loc);
+                string bosses = RagnarokWorldBosses.Names(snapshot.Spawns.Select(s => RagnarokWorldBosses.Find(s.Prefab)).Where(b => b != null));
+                text.text = loc.Localize("$al_hud_ragnarok_now") + (bosses != "" ? "\n" + loc.Localize("$al_hud_ragnarok_boss", bosses) : "") + RingLine(loc);
                 return;
             }
 

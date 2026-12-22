@@ -30,13 +30,16 @@ namespace AesirLineage.modules
                 Logger.LogDebug("Creating Local Player Level Display HUD Elements.");
                 GameObject veLocalHud = AesirLineage.EmbeddedResourceBundle.LoadAsset<GameObject>("VELocalHud");
                 localPlayerVEHUD = GameObject.Instantiate(veLocalHud, targetTform);
+                // The prefab's root is a plain Transform; Level is its first RectTransform, which the scaler needs.
+                ConfigUI.ScaleWithGui(localPlayerVEHUD.transform.Find("Level")?.gameObject);
                 if (Hud.m_instance != null) {
                     // This will get the X set correctly, but need to set Y
                     Transform minimapTform = Hud.m_instance.m_rootObject.transform.Find("MiniMap/small");
                     if (minimapTform != null) {
                         localPlayerVEHUD.transform.position = minimapTform.position;
                         //localPlayerVEHUD.transform.localPosition = minimapTform.localPosition;
-                        localPlayerVEHUD.transform.localPosition = new Vector3(x: localPlayerVEHUD.transform.localPosition.x - 108, y: localPlayerVEHUD.transform.localPosition.y - 10);
+                        float scale = ConfigUI.GameGuiScale();
+                        localPlayerVEHUD.transform.localPosition = new Vector3(x: localPlayerVEHUD.transform.localPosition.x - 108 * scale, y: localPlayerVEHUD.transform.localPosition.y - 10 * scale);
                     }
                 }
             }

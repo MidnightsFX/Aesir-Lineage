@@ -57,6 +57,8 @@ public class ValConfig
     public static ConfigEntry<bool> ScaleIslandSpawns;
     public static ConfigEntry<float> HeraldPhase;
     public static ConfigEntry<int> MaxHeralds;
+    public static ConfigEntry<int> MaxWorldBosses;
+    public static ConfigEntry<int> RagnarokSpawnDistance;
     public static ConfigEntry<float> HeraldSpawnMinutes;
     public static ConfigEntry<int> HeraldStars;
     public static ConfigEntry<float> HeraldHealthMultiplier;
@@ -239,12 +241,16 @@ public class ValConfig
         // Off by default: it changes how the main world plays, which no existing server should find switched on by
         // an update.
         RagnarokEnabled = BindServerConfig("Ragnarok", "RagnarokEnabled", false,
-            "Every cycle ends in Ragnarok: creatures grow bolder as it nears, heralds roam the main world in its last days, and at its end a world boss rises. Ragnarok lasts until that boss is killed, then the next cycle begins.");
+            "Every cycle ends in Ragnarok: creatures grow bolder as it nears, heralds appear across the main world in its last days, and at its end a world boss rises. Ragnarok lasts until it is killed, then the next cycle begins.");
         // Read every tick rather than fixed at the cycle's start, so a change applies to the cycle under way.
         RagnarokCycleDays = BindServerConfig("Ragnarok", "RagnarokCycleDays", 30,
             "In-game days from the start of a cycle until Ragnarok. Changing it moves the end of the cycle under way.", false, 1, 365);
         RagnarokWorldBoss = BindServerConfig("Ragnarok", "RagnarokWorldBoss", true,
-            "At the end of the countdown a world boss, one of eight chosen at random, rises near a player in the main world, and Ragnarok lasts until it is killed. Off, Ragnarok passes at once and the next cycle begins.");
+            "At the end of the countdown a world boss, one of eight chosen at random, rises in a remote part of the main world, marked on the map, and Ragnarok lasts until it is killed. Off, Ragnarok passes at once and the next cycle begins.");
+        MaxWorldBosses = BindServerConfig("Ragnarok", "MaxWorldBosses", 1,
+            "World bosses that rise at the end of the countdown. Ragnarok lasts until all of them are killed. Any still alive from before count towards it.", false, 1, 8);
+        RagnarokSpawnDistance = BindServerConfig("Ragnarok", "RagnarokSpawnDistance", 500,
+            "Metres heralds and world bosses keep from players, anything players have built, the middle of the world and each other when they appear. A world boss settles for less when nowhere is that far.", false, 100, 2000);
         WorldBossHealthMultiplier = BindServerConfig("Ragnarok", "WorldBossHealthMultiplier", 1f,
             "A world boss's health compared to its standard health.", false, 0.1f, 20f);
         WorldBossSouls = BindServerConfig("Ragnarok", "WorldBossSouls", true,
@@ -260,11 +266,11 @@ public class ValConfig
         ScaleIslandSpawns = BindServerConfig("Ragnarok", "ScaleIslandSpawns", false,
             "With Eternal Hall, its islands also get the rising spawn rate. Off keeps the islands as the safe place they are meant to be.");
         HeraldPhase = BindServerConfig("Ragnarok", "HeraldPhase", 0.1f,
-            "Last part of the cycle, as a fraction, in which heralds of Ragnarok roam the main world. 0.1 is the last tenth.", false, 0f, 1f);
-        MaxHeralds = BindServerConfig("Ragnarok", "MaxHeralds", 5,
-            "Most heralds alive in the main world at once.", false, 0, 50);
+            "Last part of the cycle, as a fraction, in which heralds of Ragnarok appear in the main world. 0.1 is the last tenth.", false, 0f, 1f);
+        MaxHeralds = BindServerConfig("Ragnarok", "MaxHeralds", 10,
+            "Most heralds alive in the main world at once. Heralds stay until they are killed, through Ragnarok and server restarts.", false, 0, 50);
         HeraldSpawnMinutes = BindServerConfig("Ragnarok", "HeraldSpawnMinutes", 8f,
-            "Real minutes between heralds appearing during the herald phase. Each appears near a player in the main world.", false, 0.5f, 120f);
+            "Real minutes between heralds appearing during the herald phase. Each appears in a remote place in its biome, marked on the map.", false, 0.5f, 120f);
         HeraldStars = BindServerConfig("Ragnarok", "HeraldStars", 2,
             "Stars a herald has when it appears.", false, 0, 5);
         HeraldHealthMultiplier = BindServerConfig("Ragnarok", "HeraldHealthMultiplier", 6f,

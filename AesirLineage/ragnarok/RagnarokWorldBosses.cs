@@ -4,17 +4,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using AesirLineage.common;
 using static AesirLineage.common.Deities;
 
 namespace AesirLineage.ragnarok {
-    // The world bosses that end a Ragnarok cycle, one chosen at random each time. Each is a creature prefab of its own
+    // The world bosses that end a Ragnarok cycle, chosen at random each time. Each is a creature prefab of its own
     // from the mod's asset bundle (built in AesirLineageUnity, Aesir Lineage > Build world boss prefabs), given attacks
     // built from vanilla ones (see bosses/). Like the heralds they are fixed in code, because every machine has to
     // register the same prefabs at startup, before any server config arrives.
     internal static class RagnarokWorldBosses {
-        // Close enough that the boss is in the area the player has loaded, and comes for them at once.
+        // How far from an admin the one they place appears: in the area they have loaded, so it comes for them at once.
         private const float MinDistance = 35f;
         private const float MaxDistance = 70f;
+        // Below this a world boss would rise in someone's yard.
+        private const float LeastDistance = 50f;
 
         internal class WorldBoss {
             internal string Key;
@@ -46,6 +49,10 @@ namespace AesirLineage.ragnarok {
         internal static WorldBoss Find(string name) {
             return All.FirstOrDefault(b => string.Equals(b.Key, name, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(b.Prefab, name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        internal static string Names(IEnumerable<WorldBoss> bosses) {
+            return string.Join(", ", bosses.Select(b => Localization.instance.Localize(b.NameToken)));
         }
 
         // The world boss this creature is, or null.
@@ -89,39 +96,45 @@ namespace AesirLineage.ragnarok {
         // Raising (server)
         // ---------------------------------------------------------------------------------------
 
-        // A random world boss near a random player in the main world, on dry land. With the ring on, only near a player
-        // inside its last circle, and inside it.
-        internal static bool TryRaiseNearPlayer(out WorldBoss boss, out ZDO zdo) {
-            boss = null;
-            zdo = null;
-            List<Vector3> players = RagnarokPlacement.MainWorldPlayers();
-            Func<Vector3, bool> allowed = null;
-            if (RagnarokRing.Active) {
-                RagnarokRing.Circle final = RagnarokRing.Final;
-                allowed = final.Contains;
-                players.RemoveAll(p => !final.Contains(p));
+        // A random world boss, one not already in the world while there is a choice, in a remote place: inside the ring's
+        // last circle with the ring on, or else in a random biome's part of the world.
+        internal static bool TryRaise(out WorldBoss boss, out Vector3 position) {
+            boss = All.Where(b => b.Registered).OrderBy(b => RagnarokTracker.WorldBosses.Count(t => t.Prefab == b.Prefab))
+                .ThenBy(_ => UnityEngine.Random.value).FirstOrDefault();
+            position = Vector3.zero;
+            return boss != null && TryFindPlace(out position) && RagnarokPlacement.Create(boss.Prefab, position, 1) != null;
+        }
+
+        // Ragnarok cannot end without its boss, so where there is no place far enough from players and buildings it
+        // settles for a nearer one.
+        private static bool TryFindPlace(out Vector3 position) {
+            List<Heightmap.Biome> biomes = RagnarokPlacement.Bands.Keys.Where(b => b != Heightmap.Biome.Ocean)
+                .OrderBy(_ => UnityEngine.Random.value).ToList();
+            RagnarokRing.Circle final = RagnarokRing.Final;
+            for (float distance = ValConfig.RagnarokSpawnDistance.Value; distance >= LeastDistance; distance /= 2f) {
+                if (RagnarokRing.Active) {
+                    // Its whole area on the map inside the circle.
+                    if (RagnarokPlacement.TryFindInCircle(final.Center, final.Radius - RagnarokMap.AreaRadius, distance, out position)) { return true; }
+                    continue;
+                }
+                foreach (Heightmap.Biome biome in biomes) {
+                    if (RagnarokPlacement.TryFindInBiome(biome, distance, out position)) { return true; }
+                }
             }
-            while (players.Count > 0) {
-                int pick = UnityEngine.Random.Range(0, players.Count);
-                if (TryRaiseNear(players[pick], null, out boss, out zdo, allowed)) { return true; }
-                players.RemoveAt(pick);
-            }
+            position = Vector3.zero;
             return false;
         }
 
         // The chosen world boss, or a random one, a short way from a point on dry land.
-        internal static bool TryRaiseNear(Vector3 near, WorldBoss choice, out WorldBoss boss, out ZDO zdo, Func<Vector3, bool> allowed = null) {
+        internal static bool TryPlaceNear(Vector3 near, WorldBoss choice, out WorldBoss boss, out Vector3 position) {
             List<WorldBoss> ready = All.Where(b => b.Registered).ToList();
             boss = choice ?? (ready.Count > 0 ? ready[UnityEngine.Random.Range(0, ready.Count)] : null);
-            zdo = null;
-            if (ZNetScene.instance == null || boss == null || !boss.Registered) { return false; }
+            position = Vector3.zero;
+            if (boss == null || !boss.Registered) { return false; }
             foreach (Vector3 point in RagnarokPlacement.PointsNear(near, false, MinDistance, MaxDistance)) {
-                if (allowed != null && !allowed(point)) { continue; }
-                zdo = RagnarokPlacement.Create(boss.Prefab, point, 1);
-                if (zdo != null) {
-                    Logger.LogInfo($"The world boss {boss.Key} ({boss.Prefab}) appeared at {point.x:0}, {point.y:0}, {point.z:0}.");
-                    return true;
-                }
+                if (RagnarokPlacement.Create(boss.Prefab, point, 1) == null) { continue; }
+                position = point;
+                return true;
             }
             return false;
         }

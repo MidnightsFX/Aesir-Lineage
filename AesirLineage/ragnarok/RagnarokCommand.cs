@@ -15,7 +15,7 @@ namespace AesirLineage.ragnarok {
         private const string ReplyRpc = "AL_RagnarokCommandReply";
 
         public override string Name => "al-ragnarok";
-        public override string Help => "[status | now | days <in-game days> | restart | herald [biome] | boss [name]] - shows or changes the Ragnarok cycle; herald and boss place one near you without touching the cycle";
+        public override string Help => "[status | now | days <in-game days> | restart | herald [biome] | boss [name]] - shows or changes the Ragnarok cycle; herald and boss place one near you";
 
         public List<string> ArgumentOptions(int index, string[] before) {
             if (index == 0) { return new List<string>() { "status", "now", "days", "restart", "herald", "boss" }; }
@@ -126,7 +126,7 @@ namespace AesirLineage.ragnarok {
             lines.Add($"  {RagnarokHud.FormatTime(Ragnarok.SecondsLeft, Ragnarok.DayLengthSeconds)} left of {ValConfig.RagnarokCycleDays.Value} in-game days " +
                 $"({Ragnarok.Progress * 100f:0.0}% through, in-game day {EnvMan.instance?.GetDay() ?? 0}).");
             lines.Add($"  Spawn rate x{Ragnarok.SpawnRate(false):0.00} by day, x{Ragnarok.SpawnRate(true):0.00} at night.");
-            lines.Add($"  Herald phase {(Ragnarok.InHeraldPhase ? "under way" : "not yet")}; {RagnarokHeralds.Alive(state)} herald(s) alive.");
+            lines.Add($"  Herald phase {(Ragnarok.InHeraldPhase ? "under way" : "not yet")}; {RagnarokTracker.Heralds.Count()} of {ValConfig.MaxHeralds.Value} herald(s) alive.");
             if (RagnarokRing.Active) {
                 int stage = RagnarokRing.Stage;
                 RagnarokRing.Circle ring = RagnarokRing.At(stage);
@@ -134,23 +134,20 @@ namespace AesirLineage.ragnarok {
                 lines.Add($"  Ring step {stage} of {RagnarokRing.Steps}: {ring.Radius:0}m around {ring.Center.x:0}, {ring.Center.y:0}; " +
                     $"smallest {final.Radius:0}m around {final.Center.x:0}, {final.Center.y:0}.");
             }
-            if (state.Phase != RagnarokPhase.Ragnarok) { return lines; }
-            ZDO boss = RagnarokPlacement.ParseId(state.WorldBoss) is ZDOID id ? ZDOMan.instance.GetZDO(id) : null;
-            lines.Add(boss == null
-                ? "  The world boss rises once a player is in the main world."
-                : $"  {state.WorldBossPrefab} holds Ragnarok, at {boss.GetPosition().x:0}, {boss.GetPosition().z:0}.");
+            foreach (RagnarokSpawn spawn in snapshot.Spawns) {
+                lines.Add($"  {spawn.Prefab} is near {spawn.Area.x:0}, {spawn.Area.y:0}.");
+            }
             return lines;
         }
 
         private static string PlaceHerald(string[] args, Vector3? at) {
-            RagnarokState state = RagnarokSave.State;
-            if (state == null || !at.HasValue) { return "Run this in game, near where the herald should appear."; }
+            if (RagnarokSave.State == null || !at.HasValue) { return "Run this in game, near where the herald should appear."; }
             RagnarokHeralds.Herald choice = null;
             if (args.Length >= 2) {
                 choice = RagnarokHeralds.Find(args[1]);
                 if (choice == null) { return $"No herald for '{args[1]}'. Choose one of: {string.Join(", ", RagnarokHeralds.All.Select(h => h.Biome))}."; }
             }
-            if (!RagnarokHeralds.TrySpawnNear(state, at.Value, choice, out RagnarokHeralds.Herald herald, out Vector3 position)) {
+            if (!RagnarokHeralds.TryPlaceNear(at.Value, choice, out RagnarokHeralds.Herald herald, out Vector3 position)) {
                 return "No place for a herald was found nearby. Try somewhere more open (or at sea for the Ocean herald).";
             }
             return $"A {herald.Biome} herald ({herald.Prefab}) waits at {position.x:0}, {position.z:0}, about {Vector3.Distance(position, at.Value):0}m away.";
@@ -163,10 +160,9 @@ namespace AesirLineage.ragnarok {
                 choice = RagnarokWorldBosses.Find(args[1]);
                 if (choice == null) { return $"No world boss '{args[1]}'. Choose one of: {string.Join(", ", RagnarokWorldBosses.All.Select(b => b.Key))}."; }
             }
-            if (!RagnarokWorldBosses.TryRaiseNear(at.Value, choice, out RagnarokWorldBosses.WorldBoss boss, out ZDO zdo)) {
+            if (!RagnarokWorldBosses.TryPlaceNear(at.Value, choice, out RagnarokWorldBosses.WorldBoss boss, out Vector3 position)) {
                 return "No place for a world boss was found nearby. Try somewhere with more dry land.";
             }
-            Vector3 position = zdo.GetPosition();
             return $"{boss.Key} ({boss.Prefab}) waits at {position.x:0}, {position.z:0}, about {Vector3.Distance(position, at.Value):0}m away.";
         }
     }

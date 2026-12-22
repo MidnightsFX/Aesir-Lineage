@@ -18,8 +18,8 @@ namespace AesirLineage.ui {
     /// the first time it opens, and again after a scene change destroys it.
     /// </summary>
     internal sealed class StarMapWindow : MonoBehaviour {
-        // Layout at zoom 1, in canvas units. Ring 1 sits just outside the portrait, so the deity stays
-        // the centrepiece however large it is drawn; each further ring adds RingSpacing.
+        // Layout at zoom 1, in GUI units: pixels at 1080p and the default GUI scale. Ring 1 sits just outside the
+        // portrait, so the deity stays the centrepiece however large it is drawn; each further ring adds RingSpacing.
         private const float PortraitSize = 300f;
         private const float InnerRadius = PortraitSize * 0.5f + 55f;
         private const float RingSpacing = 115f;
@@ -31,7 +31,8 @@ namespace AesirLineage.ui {
         private const float TabGap = 6f;
         private const float HeaderHeight = 124f;
         private const float FooterHeight = 48f;
-        private const float MinZoom = 0.4f;
+        // Low enough to fit the default maps at the largest GUI scale, where the view is the fewest GUI units high.
+        private const float MinZoom = 0.3f;
         private const float MaxZoom = 2.2f;
         private const float ZoomStep = 1.15f;
         // Wide enough for each power's extended description to wrap into a few lines.
@@ -177,6 +178,7 @@ namespace AesirLineage.ui {
                 GUIManager.BlockInput(true);
                 holdingInput = true;
             }
+            FollowGuiScale();
             SelectDeity(deity, fit: true);
         }
 
@@ -205,7 +207,6 @@ namespace AesirLineage.ui {
 
         private void Construct() {
             root = (RectTransform)transform;
-            Stretch(root);
             canvas = GetComponentInParent<Canvas>()?.rootCanvas;
             if (canvas != null) { canvas.additionalShaderChannels |= AdditionalCanvasShaderChannels.TexCoord1; }
             additive = DeityVfx.UIAdditive != null && DeityVfx.UIAdditive.isSupported ? new Material(DeityVfx.UIAdditive) : null;
@@ -307,6 +308,7 @@ namespace AesirLineage.ui {
             layout.childForceExpandHeight = false;
             tooltip.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             tooltipText = NewText(tooltip, "Text", BodyFont, 16, Color.white, TextAnchor.UpperLeft);
+            ConfigUI.ScaleWithGui(tooltip.gameObject);
             tooltip.gameObject.SetActive(false);
 
             BuildTabs();
@@ -554,6 +556,7 @@ namespace AesirLineage.ui {
                 Close();
                 return;
             }
+            FollowGuiScale();
             if (StarMaps.Revision != shownMapRevision) {
                 // The server sent new maps, or the file changed.
                 BuildTabs();
@@ -583,11 +586,22 @@ namespace AesirLineage.ui {
             if (ZInput.GetKeyDown(KeyCode.Escape, logWarning: false)) { Close(); }
         }
 
+        // ConfigUI.ScaleWithGui is for panels of a fixed size: it would pull the window in from the screen's edges.
+        // This draws it at the same scale and sizes it in GUI units to cover the screen. The size comes from the
+        // screen, not the parent's rect, which Jotunn's GuiPixelFix leaves wrong for part of every frame.
+        private void FollowGuiScale() {
+            float scale = ConfigUI.GameGuiScale();
+            float parentPixels = root.parent.lossyScale.x;
+            if (scale <= 0f || parentPixels <= 0f) { return; }
+            Place(root, Center, Center, Vector2.zero, new Vector2(Screen.width, Screen.height) / scale);
+            root.localScale = new Vector3(scale / parentPixels, scale / parentPixels, 1f);
+        }
+
         // ---- Pan and zoom ----
 
         internal void Pan(Vector2 screenDelta) {
-            float scale = canvas != null ? canvas.scaleFactor : 1f;
-            content.anchoredPosition += screenDelta / scale;
+            // On a screen space overlay canvas, world units are pixels.
+            content.anchoredPosition += screenDelta / root.lossyScale.x;
             ClampPan();
         }
 
@@ -703,7 +717,7 @@ namespace AesirLineage.ui {
         private void PositionTooltip() {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, ZInput.pointerPosition, EventCamera, out Vector2 pointer);
             Rect area = root.rect;
-            Vector2 size = tooltip.rect.size;
+            Vector2 size = tooltip.rect.size * tooltip.localScale.x;
             Vector2 position = pointer + new Vector2(26f, -26f);
             if (position.x + size.x > area.xMax - 8f) { position.x = pointer.x - 26f - size.x; }
             if (position.y - size.y < area.yMin + 8f) { position.y = area.yMin + 8f + size.y; }

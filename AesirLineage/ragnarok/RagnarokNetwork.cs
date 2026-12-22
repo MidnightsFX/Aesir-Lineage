@@ -1,19 +1,28 @@
 using HarmonyLib;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace AesirLineage.ragnarok {
     // Server -> client traffic for the Ragnarok cycle, on each client's own connection, so a client only takes cycle
     // updates from its server.
     //
-    //   State      the cycle, its ring and the world boss's area (on joining, and whenever it changes)
+    //   State      the cycle, its ring, and the living heralds and world bosses (on joining, and whenever it changes)
     //   Herald     a herald appeared, by biome, for the message
-    //   WorldBoss  the world boss rose (by prefab, with its biome) or was slain, for the message
+    //   WorldBoss  world bosses rose or were slain, by prefab, for the message
+    internal enum WorldBossNews {
+        Risen = 0,
+        Slain = 1,
+        // The last one, which ends Ragnarok.
+        LastSlain = 2,
+    }
+
     internal static class RagnarokNetwork {
         private const string StateRpc = "AL_RagnarokState";
         private const string HeraldRpc = "AL_RagnarokHerald";
         private const string WorldBossRpc = "AL_RagnarokWorldBoss";
 
-        private const int StateFormat = 4;
+        private const int StateFormat = 5;
 
         [HarmonyPatch(typeof(ZNet), nameof(ZNet.OnNewConnection))]
         private static class ZNet_OnNewConnection_Patch {
@@ -21,7 +30,7 @@ namespace AesirLineage.ragnarok {
                 if (__instance.IsServer()) { return; }
                 peer.m_rpc.Register<ZPackage>(StateRpc, OnClientState);
                 peer.m_rpc.Register<int>(HeraldRpc, OnClientHerald);
-                peer.m_rpc.Register<string, int, bool>(WorldBossRpc, OnClientWorldBoss);
+                peer.m_rpc.Register<int, string, int>(WorldBossRpc, OnClientWorldBoss);
             }
         }
 
@@ -57,9 +66,12 @@ namespace AesirLineage.ragnarok {
             package.Write(snapshot.Cycle);
             package.Write(snapshot.StartSeconds);
             package.Write(snapshot.EndSeconds);
-            package.Write(snapshot.WorldBossPrefab);
-            package.Write(snapshot.WorldBossArea.x);
-            package.Write(snapshot.WorldBossArea.y);
+            package.Write(snapshot.Spawns.Length);
+            foreach (RagnarokSpawn spawn in snapshot.Spawns) {
+                package.Write(spawn.Prefab);
+                package.Write(spawn.Area.x);
+                package.Write(spawn.Area.y);
+            }
             package.Write(snapshot.RingCenter.x);
             package.Write(snapshot.RingCenter.y);
             package.Write(snapshot.RingRadius);
@@ -73,12 +85,20 @@ namespace AesirLineage.ragnarok {
                 return;
             }
             Ragnarok.Publish(new RagnarokSnapshot(package.ReadBool(), (RagnarokPhase)package.ReadInt(), package.ReadInt(),
-                package.ReadDouble(), package.ReadDouble(), package.ReadString(), new Vector2(package.ReadSingle(), package.ReadSingle()),
+                package.ReadDouble(), package.ReadDouble(), ReadSpawns(package),
                 new Vector2(package.ReadSingle(), package.ReadSingle()), package.ReadSingle()));
         }
 
+        private static RagnarokSpawn[] ReadSpawns(ZPackage package) {
+            RagnarokSpawn[] spawns = new RagnarokSpawn[package.ReadInt()];
+            for (int i = 0; i < spawns.Length; i++) {
+                spawns[i] = new RagnarokSpawn(package.ReadString(), new Vector2(package.ReadSingle(), package.ReadSingle()));
+            }
+            return spawns;
+        }
+
         // ---------------------------------------------------------------------------------------
-        // Heralds and the world boss
+        // Heralds and world bosses
         // ---------------------------------------------------------------------------------------
 
         internal static void BroadcastHerald(Heightmap.Biome biome) {
@@ -98,22 +118,26 @@ namespace AesirLineage.ragnarok {
                 Localization.instance.Localize("$al_herald_appeared", name, Ragnarok.BiomeName(biome)));
         }
 
-        internal static void BroadcastWorldBoss(RagnarokWorldBosses.WorldBoss boss, Heightmap.Biome biome, bool slain) {
+        internal static void BroadcastWorldBosses(WorldBossNews news, List<RagnarokWorldBosses.WorldBoss> bosses, Heightmap.Biome biome = Heightmap.Biome.None) {
+            string prefabs = string.Join(",", bosses.Select(b => b.Prefab));
             foreach (ZNetPeer peer in ZNet.instance.GetPeers()) {
-                if (peer.IsReady()) { peer.m_rpc.Invoke(WorldBossRpc, boss.Prefab, (int)biome, slain); }
+                if (peer.IsReady()) { peer.m_rpc.Invoke(WorldBossRpc, (int)news, prefabs, (int)biome); }
             }
-            if (!ZNet.instance.IsDedicated()) { ShowWorldBoss(boss.Prefab, biome, slain); }
+            if (!ZNet.instance.IsDedicated()) { ShowWorldBosses(news, prefabs, biome); }
         }
 
-        private static void OnClientWorldBoss(ZRpc rpc, string prefab, int biome, bool slain) {
-            ShowWorldBoss(prefab, (Heightmap.Biome)biome, slain);
+        private static void OnClientWorldBoss(ZRpc rpc, int news, string prefabs, int biome) {
+            ShowWorldBosses((WorldBossNews)news, prefabs, (Heightmap.Biome)biome);
         }
 
-        private static void ShowWorldBoss(string prefab, Heightmap.Biome biome, bool slain) {
-            string name = Localization.instance.Localize(RagnarokWorldBosses.Find(prefab)?.NameToken ?? prefab);
-            string text = slain
-                ? Localization.instance.Localize("$al_worldboss_slain", name)
-                : Localization.instance.Localize("$al_worldboss_rises", name, Ragnarok.BiomeName(biome));
+        private static void ShowWorldBosses(WorldBossNews news, string prefabs, Heightmap.Biome biome) {
+            List<RagnarokWorldBosses.WorldBoss> bosses = prefabs.Split(',').Select(RagnarokWorldBosses.Find).Where(b => b != null).ToList();
+            string names = RagnarokWorldBosses.Names(bosses);
+            Localization loc = Localization.instance;
+            string text = news == WorldBossNews.LastSlain ? loc.Localize("$al_worldboss_slain", names)
+                : news == WorldBossNews.Slain ? loc.Localize("$al_worldboss_fallen", names)
+                : bosses.Count > 1 ? loc.Localize("$al_worldbosses_rise", names)
+                : loc.Localize("$al_worldboss_rises", names, Ragnarok.BiomeName(biome));
             Player.m_localPlayer?.Message(MessageHud.MessageType.Center, text);
         }
     }
